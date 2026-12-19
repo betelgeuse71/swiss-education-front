@@ -1,1211 +1,1251 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DACH Education Check</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: var(--tg-theme-bg-color, #0a0e17);
-            --card: var(--tg-theme-secondary-bg-color, #111827);
-            --text: var(--tg-theme-text-color, #f3f4f6);
-            --hint: var(--tg-theme-hint-color, #9ca3af);
-            --accent: var(--tg-theme-button-color, #3b82f6);
-            --accent-text: var(--tg-theme-button-text-color, #ffffff);
-            --gold: #f59e0b;
-            --green: #10b981;
-            --red: #ef4444;
-            --glass: rgba(255,255,255,0.05);
-            --glass-border: rgba(255,255,255,0.08);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>DACH Education Check</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #070a14;
+    --bg-2: #0c1122;
+    --surface: rgba(255,255,255,0.045);
+    --surface-2: rgba(255,255,255,0.075);
+    --stroke: rgba(255,255,255,0.09);
+    --stroke-2: rgba(255,255,255,0.16);
+    --text: #f4f6fb;
+    --muted: #9aa3b8;
+    --dim: #6b7490;
+    --brand: #6d7cff;
+    --brand-2: #b36dff;
+    --brand-3: #34d6c5;
+    --grad: linear-gradient(135deg, #6d7cff 0%, #9a6dff 55%, #d16dff 100%);
+    --grad-soft: linear-gradient(135deg, rgba(109,124,255,0.18), rgba(209,109,255,0.12));
+    --green: #2ee59d;
+    --gold: #ffc24b;
+    --red: #ff5d73;
+    --r-lg: 22px;
+    --r-md: 16px;
+    --r-sm: 12px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --ease: cubic-bezier(.22,1,.36,1);
+}
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); }
+body {
+    font-family: 'Manrope', system-ui, sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; color: inherit; border: none; background: none; cursor: pointer; }
+input { font-family: inherit; }
 
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
+/* ============ AURORA BACKGROUND ============ */
+.aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.aurora::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at top, transparent 0%, var(--bg) 75%);
+}
+.blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; }
+.blob.b1 { width: 340px; height: 340px; background: #4b5bff; top: -120px; left: -80px; animation: float1 16s ease-in-out infinite; }
+.blob.b2 { width: 300px; height: 300px; background: #a74bff; top: -60px; right: -120px; animation: float2 19s ease-in-out infinite; }
+.blob.b3 { width: 260px; height: 260px; background: #1fc8b4; top: 260px; left: 40%; opacity: .22; animation: float1 22s ease-in-out infinite reverse; }
+@keyframes float1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,60px) scale(1.12); } }
+@keyframes float2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-50px,40px) scale(.92); } }
+.grain {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 
-        /* === LANGUAGE SWITCHER === */
-        .lang-switcher {
-            display: flex; justify-content: center; padding: 12px 16px 4px;
-            gap: 4px; position: sticky; top: 0; z-index: 100;
-            background: var(--bg);
-        }
-        .lang-btn {
-            padding: 6px 20px; border-radius: 20px; border: 1.5px solid var(--glass-border);
-            background: transparent; color: var(--hint); font-size: 13px; font-weight: 600;
-            font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.3s;
-        }
-        .lang-btn.active {
-            background: var(--accent); color: var(--accent-text);
-            border-color: var(--accent); box-shadow: 0 0 20px rgba(59,130,246,0.3);
-        }
+/* ============ LAYOUT ============ */
+.shell { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
 
-        /* === PROGRESS BAR === */
-        .progress-wrap {
-            padding: 0 16px; margin: 8px 0 4px;
-        }
-        .progress-track {
-            height: 3px; background: var(--glass); border-radius: 3px; overflow: hidden;
-        }
-        .progress-fill {
-            height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--green));
-            border-radius: 3px; transition: width 0.4s ease;
-        }
+.topbar {
+    position: sticky; top: 0; z-index: 20;
+    padding: 12px 18px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: linear-gradient(to bottom, rgba(7,10,20,.92) 60%, rgba(7,10,20,0));
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+    width: 34px; height: 34px; border-radius: 11px; background: var(--grad);
+    display: grid; place-items: center; font-family: 'Unbounded'; font-weight: 800; font-size: 13px;
+    box-shadow: 0 6px 20px rgba(122,108,255,.45), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.brand-name { font-family: 'Unbounded'; font-weight: 700; font-size: 14px; letter-spacing: .2px; }
+.brand-name small { display: block; font-family: 'Manrope'; font-weight: 600; font-size: 11px; color: var(--muted); letter-spacing: 0; margin-top: 1px; }
 
-        /* === CARDS === */
-        .form-container { padding: 8px 16px 120px; }
-        .card {
-            background: var(--card);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            padding: 18px;
-            margin-bottom: 12px;
-            backdrop-filter: blur(10px);
-            transition: border-color 0.3s;
-        }
-        .card:focus-within { border-color: var(--accent); }
-        .card-label {
-            font-size: 11px; font-weight: 700; text-transform: uppercase;
-            letter-spacing: 1.2px; color: var(--hint); margin-bottom: 10px;
-        }
+.seg { position: relative; display: flex; background: var(--surface); border: 1px solid var(--stroke); border-radius: 999px; padding: 3px; }
+.seg button { position: relative; z-index: 1; padding: 7px 13px; font-size: 12px; font-weight: 700; color: var(--muted); border-radius: 999px; transition: color .3s; }
+.seg button.on { color: #fff; }
+.seg .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: var(--grad); transition: transform .45s var(--ease); box-shadow: 0 4px 14px rgba(122,108,255,.45); }
+.seg.ru .pill { transform: translateX(100%); }
 
-        /* === INPUTS === */
-        input[type="text"], input[type="tel"], select {
-            width: 100%; padding: 14px 16px; border-radius: 12px;
-            border: 1.5px solid var(--glass-border);
-            background: var(--glass); color: var(--text);
-            font-family: 'DM Sans', sans-serif; font-size: 15px;
-            outline: none; transition: border-color 0.3s;
-            -webkit-appearance: none; appearance: none;
-        }
-        input:focus, select:focus { border-color: var(--accent); }
-        select { cursor: pointer; }
-        select option { background: var(--card); color: var(--text); }
+.progress { padding: 4px 18px 0; display: none; }
+.progress.show { display: block; }
+.progress-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; }
+.progress-step { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .3px; }
+.progress-step b { color: var(--text); }
+.progress-pct { font-size: 12px; font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.bars i { height: 5px; border-radius: 99px; background: var(--surface-2); overflow: hidden; position: relative; }
+.bars i::after { content: ''; position: absolute; inset: 0; background: var(--grad); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
+.bars i.done::after { transform: scaleX(1); }
+.bars i.cur::after { transform: scaleX(var(--p, .08)); }
 
-        /* === AGE ROW === */
-        .age-row { display: flex; gap: 10px; }
-        .age-row select { flex: 1; }
+main { flex: 1; padding: 14px 18px calc(120px + var(--safe-b)); }
 
-        /* === RESULT SCREEN === */
-        .result-screen {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
-            background: var(--bg); z-index: 2000; flex-direction: column;
-            align-items: center; overflow-y: auto; padding: 30px 20px 120px;
-        }
-        .result-screen.active { display: flex; }
+/* ============ STEP TRANSITIONS ============ */
+.view.enter > * { animation: rise .6s var(--ease) both; }
+.view.enter > *:nth-child(2) { animation-delay: .06s; }
+.view.enter > *:nth-child(3) { animation-delay: .12s; }
+.view.enter > *:nth-child(4) { animation-delay: .18s; }
+.view.enter > *:nth-child(5) { animation-delay: .24s; }
+.view.enter > *:nth-child(6) { animation-delay: .30s; }
+.view.enter.back > * { animation-name: riseBack; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes riseBack { from { opacity: 0; transform: translateY(-14px) scale(.985); } to { opacity: 1; transform: none; } }
 
-        /* Ring */
-        .ring-wrap { position: relative; width: 200px; height: 200px; margin: 10px 0 20px; }
-        .ring-wrap svg { width: 200px; height: 200px; transform: rotate(-90deg); }
-        .ring-bg { fill: none; stroke: var(--glass-border); stroke-width: 8; }
-        .ring-fill { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke 0.3s; }
-        .ring-num {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700;
-        }
-        .ring-num span { font-size: 24px; color: var(--hint); }
+.step-title { font-family: 'Unbounded'; font-weight: 700; font-size: 24px; line-height: 1.2; letter-spacing: -.3px; margin: 6px 0 6px; }
+.step-sub { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 22px; }
 
-        /* Country comparison */
-        .compare-wrap {
-            width: 100%; max-width: 360px; margin: 16px 0;
-            background: var(--card); border-radius: 16px;
-            border: 1px solid var(--glass-border); padding: 18px;
-        }
-        .compare-title {
-            font-size: 11px; font-weight: 700; text-transform: uppercase;
-            letter-spacing: 1.2px; color: var(--hint); margin-bottom: 14px; text-align: center;
-        }
-        .compare-row {
-            display: flex; align-items: center; gap: 12px;
-            padding: 10px 0; border-bottom: 1px solid var(--glass-border);
-        }
-        .compare-row:last-child { border: none; }
-        .compare-flag { font-size: 24px; }
-        .compare-name { flex: 1; font-size: 14px; font-weight: 500; }
-        .compare-bar-wrap { width: 100px; height: 6px; background: var(--glass); border-radius: 6px; }
-        .compare-bar { height: 100%; border-radius: 6px; transition: width 1.5s ease; }
-        .compare-pct { font-family: 'Space Grotesk'; font-size: 16px; font-weight: 700; min-width: 42px; text-align: right; }
+/* ============ FIELDS ============ */
+.field { margin-bottom: 22px; }
+.label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 10px; letter-spacing: .2px; }
+.label .em { font-size: 15px; }
+.label .ok { margin-left: auto; width: 18px; height: 18px; border-radius: 50%; background: var(--green); color: #05301f; font-size: 11px; display: grid; place-items: center; transform: scale(0); transition: transform .35s var(--ease); }
+.label .ok.on { transform: scale(1); }
 
-        /* Personal report */
-        .report-card {
-            width: 100%; max-width: 360px; margin: 12px 0;
-            background: var(--card); border-radius: 16px;
-            border: 1px solid var(--glass-border); padding: 18px;
-        }
-        .report-title {
-            font-size: 11px; font-weight: 700; text-transform: uppercase;
-            letter-spacing: 1.2px; color: var(--hint); margin-bottom: 12px;
-        }
-        .report-item {
-            display: flex; align-items: flex-start; gap: 10px;
-            padding: 6px 0; font-size: 14px; line-height: 1.5;
-        }
-        .report-icon { font-size: 16px; margin-top: 2px; }
+.input {
+    width: 100%; padding: 16px 18px; border-radius: var(--r-md);
+    background: var(--surface); border: 1.5px solid var(--stroke);
+    color: var(--text); font-size: 16px; font-weight: 600; outline: none;
+    transition: border-color .25s, background .25s, box-shadow .25s;
+}
+.input::placeholder { color: var(--dim); font-weight: 500; }
+.input:focus { border-color: rgba(122,108,255,.75); background: rgba(109,124,255,.07); box-shadow: 0 0 0 4px rgba(109,124,255,.14); }
+.hint { font-size: 12px; color: var(--dim); margin-top: 8px; line-height: 1.45; }
 
-        /* Social proof */
-        .social-proof {
-            width: 100%; max-width: 360px; text-align: center;
-            padding: 14px; margin: 12px 0;
-            background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(16,185,129,0.1));
-            border-radius: 12px; border: 1px solid var(--glass-border);
-            font-size: 13px; color: var(--hint); line-height: 1.5;
-        }
-        .social-proof b { color: var(--text); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+    padding: 11px 15px; border-radius: 999px; font-size: 14px; font-weight: 700;
+    background: var(--surface); border: 1.5px solid var(--stroke); color: var(--text);
+    transition: transform .15s, border-color .25s, background .25s, box-shadow .25s, opacity .25s;
+}
+.chip:active { transform: scale(.95); }
+.chip.on { background: var(--grad); border-color: transparent; box-shadow: 0 6px 18px rgba(122,108,255,.38); color: #fff; }
+.chip:disabled { opacity: .3; cursor: not-allowed; }
 
-        /* CTA Button */
-        .cta-btn {
-            display: block; width: 100%; max-width: 360px; margin: 16px 0 8px;
-            padding: 16px; border: none; border-radius: 14px;
-            background: linear-gradient(135deg, var(--accent), #2563eb);
-            color: #fff; font-family: 'DM Sans', sans-serif;
-            font-size: 16px; font-weight: 700; cursor: pointer;
-            text-align: center; text-decoration: none;
-            animation: pulse-cta 2s infinite;
-            box-shadow: 0 4px 24px rgba(59,130,246,0.4);
-        }
-        @keyframes pulse-cta {
-            0%, 100% { box-shadow: 0 4px 24px rgba(59,130,246,0.4); }
-            50% { box-shadow: 0 4px 36px rgba(59,130,246,0.7); }
-        }
+.scroller { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 18px 6px; margin: 0 -18px; scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
+.scroller .chip { flex: 0 0 auto; min-width: 52px; text-align: center; scroll-snap-align: center; }
 
-        /* Oferta text */
-        .oferta-text {
-            font-size: 12px; line-height: 1.6; color: var(--hint);
-            text-align: center; padding: 12px 20px; max-width: 360px;
-        }
-        .oferta-text a { color: var(--accent); text-decoration: underline; }
+.group-name { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--dim); margin: 14px 0 8px; }
+.group-name:first-child { margin-top: 0; }
 
-        /* Oferta modal */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
-            background: rgba(0,0,0,0.7); z-index: 3000;
-            display: flex; align-items: center; justify-content: center;
-            opacity: 0; pointer-events: none; transition: opacity 0.3s;
-        }
-        .modal-overlay.active { opacity: 1; pointer-events: auto; }
-        .modal-content {
-            background: var(--card); border-radius: 20px; padding: 24px;
-            margin: 16px; max-height: 80vh; overflow-y: auto; max-width: 400px;
-            border: 1px solid var(--glass-border);
-        }
-        .modal-content h3 { font-size: 17px; margin-bottom: 14px; }
-        .modal-content p { font-size: 13px; line-height: 1.7; color: var(--hint); margin-bottom: 8px; }
-        .modal-close {
-            width: 100%; padding: 14px; border: none; border-radius: 12px;
-            background: var(--accent); color: #fff; font-size: 15px;
-            font-weight: 600; margin-top: 12px; cursor: pointer;
-            font-family: 'DM Sans', sans-serif;
-        }
+.tiles { display: grid; gap: 10px; }
+.tiles.c2 { grid-template-columns: 1fr 1fr; }
+.tiles.c3 { grid-template-columns: repeat(3, 1fr); }
+.tile {
+    position: relative; text-align: left; padding: 16px; border-radius: var(--r-md);
+    background: var(--surface); border: 1.5px solid var(--stroke);
+    transition: transform .15s, border-color .25s, background .25s, box-shadow .25s, opacity .25s;
+    overflow: hidden;
+}
+.tile:active { transform: scale(.97); }
+.tile .t-ic { font-size: 26px; line-height: 1; margin-bottom: 10px; display: block; }
+.tile .t-name { font-size: 14px; font-weight: 800; display: block; line-height: 1.3; }
+.tile .t-desc { font-size: 12px; color: var(--muted); display: block; margin-top: 4px; line-height: 1.4; }
+.tile::after {
+    content: '✓'; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; color: #5b49ff; font-size: 12px; font-weight: 900; display: grid; place-items: center;
+    transform: scale(0); transition: transform .35s var(--ease);
+}
+.tile.on { border-color: rgba(150,120,255,.9); background: var(--grad-soft); box-shadow: 0 10px 30px rgba(109,124,255,.22), inset 0 0 0 1px rgba(255,255,255,.04); }
+.tile.on::after { transform: scale(1); }
+.tile:disabled { opacity: .32; cursor: not-allowed; }
+.tile.row { display: flex; align-items: center; gap: 14px; padding: 15px 16px; }
+.tile.row .t-ic { margin: 0; font-size: 24px; }
+.tile.row::after { top: 50%; margin-top: -10px; right: 14px; }
+.tiles.c3 .tile { text-align: center; padding: 16px 8px; }
+.tiles.c3 .tile .t-ic { font-size: 32px; }
+.tiles.c3 .tile::after { top: 8px; right: 8px; }
 
-        /* Result text animation */
-        .fade-up { opacity: 0; transform: translateY(20px); transition: all 0.6s ease; }
-        .fade-up.show { opacity: 1; transform: translateY(0); }
-    </style>
+.reveal { overflow: hidden; max-height: 0; opacity: 0; transition: max-height .5s var(--ease), opacity .4s, margin .4s; }
+.reveal.open { max-height: 200px; opacity: 1; }
+
+.consent { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--stroke); font-size: 12px; line-height: 1.55; color: var(--muted); }
+.consent a { color: #a9b2ff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+
+/* ============ BOTTOM CTA ============ */
+.dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    padding: 14px 18px calc(14px + var(--safe-b));
+    background: linear-gradient(to top, rgba(7,10,20,.98) 55%, rgba(7,10,20,0));
+    display: flex; gap: 10px; justify-content: center;
+    transition: transform .45s var(--ease), opacity .3s;
+}
+.dock.hide { transform: translateY(120%); opacity: 0; pointer-events: none; }
+.dock-in { width: 100%; max-width: 484px; display: flex; gap: 10px; }
+.btn-back {
+    flex: 0 0 56px; height: 56px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--stroke);
+    display: grid; place-items: center; font-size: 20px; transition: transform .15s;
+}
+.btn-back:active { transform: scale(.93); }
+.btn-main {
+    position: relative; flex: 1; height: 56px; border-radius: 18px; overflow: hidden;
+    background: var(--grad); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .2px;
+    box-shadow: 0 12px 30px rgba(122,108,255,.45), inset 0 1px 0 rgba(255,255,255,.3);
+    transition: transform .15s, filter .3s, box-shadow .3s, opacity .3s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-main:active { transform: scale(.97); }
+.btn-main:disabled { filter: grayscale(.9) brightness(.6); box-shadow: none; cursor: not-allowed; }
+.btn-main::before {
+    content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent);
+    transform: skewX(-20deg); animation: shine 3.2s ease-in-out infinite;
+}
+.btn-main:disabled::before { display: none; }
+@keyframes shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+.btn-main .arr { transition: transform .3s var(--ease); }
+.btn-main:not(:disabled):hover .arr { transform: translateX(3px); }
+
+/* ============ HERO ============ */
+.hero { text-align: center; padding-top: 8px; }
+.flags { position: relative; height: 150px; margin: 4px auto 18px; width: 260px; }
+.flag-orb {
+    position: absolute; width: 86px; height: 86px; border-radius: 28px; display: grid; place-items: center; font-size: 44px;
+    background: rgba(255,255,255,.06); border: 1px solid var(--stroke-2);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.flag-orb.f1 { left: 8px; top: 34px; transform: rotate(-10deg); animation: bob 5s ease-in-out infinite; }
+.flag-orb.f2 { left: 87px; top: 0; width: 96px; height: 96px; font-size: 50px; z-index: 2; animation: bob 5s ease-in-out .8s infinite; }
+.flag-orb.f3 { right: 8px; top: 34px; transform: rotate(10deg); animation: bob 5s ease-in-out 1.6s infinite; }
+@keyframes bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+.badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; background: rgba(46,229,157,.1); border: 1px solid rgba(46,229,157,.28); color: var(--green); font-size: 12px; font-weight: 800; margin-bottom: 16px; }
+.badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(46,229,157,.6); animation: pulse 1.8s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(46,229,157,.55); } 100% { box-shadow: 0 0 0 9px rgba(46,229,157,0); } }
+.hero h1 { font-family: 'Unbounded'; font-weight: 800; font-size: 29px; line-height: 1.16; letter-spacing: -.6px; margin-bottom: 12px; }
+.hero h1 .g { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p { color: var(--muted); font-size: 15px; line-height: 1.55; max-width: 360px; margin: 0 auto 24px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+.stat { padding: 14px 6px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--stroke); }
+.stat b { display: block; font-family: 'Unbounded'; font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+.stat span { font-size: 11px; color: var(--muted); font-weight: 600; }
+.trust { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.avatars { display: flex; }
+.avatars i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--bg); margin-left: -8px; display: grid; place-items: center; font-style: normal; font-size: 12px; }
+.avatars i:first-child { margin-left: 0; }
+
+/* ============ ANALYZING ============ */
+.analyze { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.orb {
+    width: 120px; height: 120px; border-radius: 50%; position: relative; margin-bottom: 30px;
+    background: conic-gradient(from 0deg, #6d7cff, #d16dff, #34d6c5, #6d7cff);
+    animation: spin 1.4s linear infinite;
+    -webkit-mask: radial-gradient(circle, transparent 50px, #000 51px); mask: radial-gradient(circle, transparent 50px, #000 51px);
+    filter: drop-shadow(0 0 24px rgba(140,110,255,.6));
+}
+.orb-core { position: absolute; width: 120px; height: 120px; display: grid; place-items: center; font-size: 40px; margin-top: -150px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.checks { width: 100%; max-width: 320px; text-align: left; margin-top: 20px; }
+.check { display: flex; align-items: center; gap: 12px; padding: 11px 0; font-size: 14px; font-weight: 600; color: var(--dim); transition: color .3s; }
+.check .cb { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--stroke-2); display: grid; place-items: center; font-size: 11px; color: transparent; transition: all .35s var(--ease); flex: 0 0 auto; }
+.check.done { color: var(--text); }
+.check.done .cb { background: var(--green); border-color: var(--green); color: #05301f; transform: scale(1.08); }
+
+/* ============ RESULT ============ */
+.r-hello { text-align: center; color: var(--muted); font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.r-title { text-align: center; font-family: 'Unbounded'; font-weight: 700; font-size: 20px; margin-bottom: 18px; }
+.ring { position: relative; width: 236px; height: 236px; margin: 0 auto 6px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ring .track { fill: none; stroke: rgba(255,255,255,.06); stroke-width: 16; }
+.ring .val { fill: none; stroke: url(#rg); stroke-width: 16; stroke-linecap: round; filter: drop-shadow(0 0 14px rgba(140,110,255,.55)); }
+.ring .ticks { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 2; stroke-dasharray: 1 9.4; }
+.ring-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-num { font-family: 'Unbounded'; font-weight: 800; font-size: 58px; line-height: 1; letter-spacing: -2px; }
+.ring-num sup { font-size: 24px; letter-spacing: 0; vertical-align: top; position: relative; top: 8px; margin-left: 2px; opacity: .8; }
+.ring-cap { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+
+.tier { display: flex; justify-content: center; margin: 8px 0 22px; }
+.tier span { padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 800; border: 1px solid; }
+.tier.hot span { color: var(--green); border-color: rgba(46,229,157,.35); background: rgba(46,229,157,.1); }
+.tier.warm span { color: var(--gold); border-color: rgba(255,194,75,.35); background: rgba(255,194,75,.1); }
+.tier.cold span { color: var(--red); border-color: rgba(255,93,115,.35); background: rgba(255,93,115,.1); }
+
+.card { padding: 18px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--stroke); margin-bottom: 12px; }
+.card.glow { background: var(--grad-soft); border-color: rgba(140,120,255,.35); }
+.card.mint { background: linear-gradient(135deg, rgba(46,229,157,.12), rgba(52,214,197,.05)); border-color: rgba(46,229,157,.3); }
+.card-h { font-size: 11px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; color: var(--dim); margin-bottom: 14px; }
+.card.glow .card-h { color: #b1a8ff; }
+
+.cmp { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.cmp-f { font-size: 22px; width: 28px; }
+.cmp-n { width: 96px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.cmp.sel .cmp-n { color: var(--text); }
+.cmp-b { flex: 1; height: 9px; border-radius: 99px; background: rgba(255,255,255,.06); overflow: hidden; }
+.cmp-b i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width 1.2s var(--ease); }
+.cmp-p { width: 42px; text-align: right; font-family: 'Unbounded'; font-size: 14px; font-weight: 700; }
+.sel-tag { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: var(--grad); color: #fff; margin-left: 4px; vertical-align: middle; letter-spacing: .4px; }
+
+.item { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; font-size: 14px; line-height: 1.5; font-weight: 500; }
+.item .ic { flex: 0 0 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 15px; background: rgba(255,255,255,.06); }
+.item.good .ic { background: rgba(46,229,157,.14); }
+.item.warn .ic { background: rgba(255,194,75,.14); }
+
+.proof { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: var(--r-md); background: rgba(255,255,255,.03); border: 1px dashed var(--stroke-2); font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+.proof b { color: var(--text); }
+
+.cta {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 10px;
+    height: 60px; border-radius: 20px; margin-top: 18px; overflow: hidden;
+    background: var(--grad); color: #fff; font-weight: 800; font-size: 16px; text-decoration: none;
+    box-shadow: 0 14px 36px rgba(122,108,255,.5), inset 0 1px 0 rgba(255,255,255,.3);
+    animation: breathe 2.6s ease-in-out infinite;
+}
+.cta::before { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.4), transparent); transform: skewX(-20deg); animation: shine 2.8s ease-in-out infinite; }
+@keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+.cta-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+.ghost { display: block; width: 100%; margin-top: 12px; padding: 15px; border-radius: 16px; background: transparent; border: 1px solid var(--stroke); color: var(--muted); font-size: 14px; font-weight: 700; }
+
+.fx { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.fx.in { opacity: 1; transform: none; }
+
+/* ============ SHEET (OFERTA) ============ */
+.sheet-bg { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .35s; }
+.sheet-bg.open { opacity: 1; pointer-events: auto; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 51; max-width: 520px; margin: 0 auto; padding: 10px 22px calc(22px + var(--safe-b)); border-radius: 26px 26px 0 0; background: var(--bg-2); border: 1px solid var(--stroke); border-bottom: none; transform: translateY(105%); visibility: hidden; transition: transform .45s var(--ease), visibility 0s .45s; max-height: 85vh; overflow-y: auto; }
+.sheet.open { transform: none; visibility: visible; transition: transform .45s var(--ease); }
+.sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--stroke-2); margin: 0 auto 18px; }
+.sheet h3 { font-family: 'Unbounded'; font-size: 17px; font-weight: 700; margin-bottom: 14px; line-height: 1.35; }
+.sheet p { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 10px; }
+.sheet p b { color: var(--text); }
+.sheet .btn-main { width: 100%; margin-top: 10px; }
+
+.shake { animation: shake .4s; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+@media (max-width: 360px) {
+    .hero h1 { font-size: 25px; }
+    .step-title { font-size: 21px; }
+    .cmp-n { width: 80px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+}
+</style>
 </head>
 <body>
 
-    <!-- SAVED RESULT CARD -->
-    <div id="savedCard" style="display:none; padding:20px;">
-        <div style="text-align:center; margin-bottom:16px;">
-            <span style="font-size:14px; color:var(--hint);" id="savedCardTitle">Sizning natijangiz</span>
+<div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grain"></div>
+
+<div class="shell">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">D</div>
+            <div class="brand-name">DACH Check<small id="brandSub"></small></div>
         </div>
-        <div class="card" style="background:linear-gradient(135deg, rgba(59,130,246,0.12), rgba(16,185,129,0.08)); border:1.5px solid rgba(59,130,246,0.3); padding:24px;">
-            <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
-                <div style="width:64px;height:64px;border-radius:50%;background:var(--glass);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;font-family:'Space Grotesk',sans-serif;border:2px solid var(--accent);" id="savedProb"></div>
-                <div>
-                    <div style="font-size:18px;font-weight:700;font-family:'Space Grotesk',sans-serif;" id="savedName"></div>
-                    <div style="font-size:13px;color:var(--hint);" id="savedInfo"></div>
-                </div>
-            </div>
-            <div style="display:flex;gap:8px;margin-bottom:16px;">
-                <div style="flex:1;background:var(--glass);border-radius:10px;padding:10px;text-align:center;">
-                    <div style="font-size:11px;color:var(--hint);">🇩🇪</div>
-                    <div style="font-size:16px;font-weight:700;font-family:'Space Grotesk',sans-serif;" id="savedDE"></div>
-                </div>
-                <div style="flex:1;background:var(--glass);border-radius:10px;padding:10px;text-align:center;">
-                    <div style="font-size:11px;color:var(--hint);">🇦🇹</div>
-                    <div style="font-size:16px;font-weight:700;font-family:'Space Grotesk',sans-serif;" id="savedAT"></div>
-                </div>
-                <div style="flex:1;background:var(--glass);border-radius:10px;padding:10px;text-align:center;">
-                    <div style="font-size:11px;color:var(--hint);">🇨🇭</div>
-                    <div style="font-size:16px;font-weight:700;font-family:'Space Grotesk',sans-serif;" id="savedCH"></div>
-                </div>
-            </div>
-            <!-- Персональный анализ -->
-            <div id="savedReport" style="display:none; margin-bottom:16px; padding:14px; background:var(--glass); border-radius:12px; border:1px solid var(--glass-border);"></div>
-
-            <!-- Привилегии консультации -->
-            <div id="savedPrivileges" style="display:none; margin-bottom:16px; padding:14px; background:linear-gradient(135deg, rgba(59,130,246,0.08), rgba(16,185,129,0.06)); border-radius:12px; border:1px solid rgba(59,130,246,0.2);"></div>
-
-            <!-- Scholarship for Masters -->
-            <div id="savedScholarship" style="display:none; margin-bottom:16px; padding:14px; background:linear-gradient(135deg, rgba(16,185,129,0.1), rgba(59,130,246,0.05)); border-radius:12px; border:1px solid rgba(16,185,129,0.3);"></div>
-
-            <a href="https://t.me/said_swisss" id="savedCtaBtn" style="display:block;text-align:center;padding:14px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#2563eb);color:#fff;font-weight:700;font-size:15px;text-decoration:none;font-family:'DM Sans',sans-serif;">📞 Mutaxassis bilan bog'lanish</a>
+        <div class="seg" id="langSeg">
+            <div class="pill"></div>
+            <button data-lang="uz" class="on">UZ</button>
+            <button data-lang="ru">RU</button>
         </div>
-        <button onclick="resetAndFill()" style="width:100%;padding:14px;border:none;border-radius:12px;background:var(--glass);border:1px solid var(--glass-border);color:var(--hint);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:12px;" id="refillBtn">Qaytadan to'ldirish</button>
+    </header>
+
+    <div class="progress" id="progress">
+        <div class="progress-head">
+            <div class="progress-step" id="progStep"></div>
+            <div class="progress-pct" id="progPct"></div>
+        </div>
+        <div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i></div>
     </div>
 
-    <!-- Language Switcher -->
-    <div class="lang-switcher" id="langSwitcher">
-        <button class="lang-btn active" onclick="setLang('uz')">O'zbekcha</button>
-        <button class="lang-btn" onclick="setLang('ru')">Русский</button>
+    <main id="app"></main>
+</div>
+
+<div class="dock hide" id="dock">
+    <div class="dock-in">
+        <button class="btn-back" id="btnBack" aria-label="Back">←</button>
+        <button class="btn-main" id="btnMain"></button>
     </div>
+</div>
 
-    <!-- Progress Bar -->
-    <div class="progress-wrap" id="progressWrap">
-        <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
-    </div>
-
-    <!-- Form -->
-    <div class="form-container" id="formContainer">
-
-        <!-- 1. Name -->
-        <div class="card">
-            <div class="card-label" data-uz="Ism va familiya 👤" data-ru="Имя и фамилия 👤">Ism va familiya 👤</div>
-            <input type="text" id="fullName" data-uz-ph="Kiriting..." data-ru-ph="Введите..." placeholder="Kiriting..." oninput="validate()">
-        </div>
-
-        <!-- 2. Age -->
-        <div class="card">
-            <div class="card-label" data-uz="Yoshingiz 🎂" data-ru="Ваш возраст 🎂">Yoshingiz 🎂</div>
-            <select id="age" onchange="validate()">
-                <option value="" disabled selected data-uz="Tanlang..." data-ru="Выберите...">Tanlang...</option>
-            </select>
-        </div>
-
-        <!-- 3. Phone -->
-        <div class="card">
-            <div class="card-label" data-uz="Telefon raqam 📞" data-ru="Номер телефона 📞">Telefon raqam 📞</div>
-            <input type="tel" id="phone" data-uz-ph="+998 (__) ___-__-__" data-ru-ph="+998 (__) ___-__-__" placeholder="+998 (__) ___-__-__" oninput="formatPhone(this); validate()">
-        </div>
-
-        <!-- 4. Current Status -->
-        <div class="card">
-            <div class="card-label" data-uz="Hozirgi holatingiz 🏫" data-ru="Текущий статус 🏫">Hozirgi holatingiz 🏫</div>
-            <select id="currentStudy" onchange="onStudyChange(); validate()">
-                <option value="" disabled selected data-uz="Tanlang..." data-ru="Выберите...">Tanlang...</option>
-                <option value="Maktab (9-sinf)" data-uz="Maktab (9-sinf)" data-ru="Школа (9 класс)">Maktab (9-sinf)</option>
-                <option value="Maktab (10-sinf)" data-uz="Maktab (10-sinf)" data-ru="Школа (10 класс)">Maktab (10-sinf)</option>
-                <option value="Maktab (11-sinf)" data-uz="Maktab (11-sinf)" data-ru="Школа (11 класс)">Maktab (11-sinf)</option>
-                <option value="College (1-kurs)" data-uz="Kollej (1-kurs)" data-ru="Колледж (1 курс)">Kollej (1-kurs)</option>
-                <option value="College (2-kurs)" data-uz="Kollej (2-kurs)" data-ru="Колледж (2 курс)">Kollej (2-kurs)</option>
-                <option value="College (3-kurs)" data-uz="Kollej (3-kurs)" data-ru="Колледж (3 курс)">Kollej (3-kurs)</option>
-                <option value="Maktabni bitirganman" data-uz="Maktab/Kollejni bitirganman" data-ru="Окончил школу/колледж">Maktab/Kollejni bitirganman</option>
-                <option value="Universitet (1-kurs)" data-uz="Universitet (1-kurs)" data-ru="Университет (1 курс)">Universitet (1-kurs)</option>
-                <option value="Universitet (2-kurs)" data-uz="Universitet (2-kurs)" data-ru="Университет (2 курс)">Universitet (2-kurs)</option>
-                <option value="Universitet (3-kurs)" data-uz="Universitet (3-kurs)" data-ru="Университет (3 курс)">Universitet (3-kurs)</option>
-                <option value="Universitet (4-kurs)" data-uz="Universitet (4-kurs)" data-ru="Университет (4 курс)">Universitet (4-kurs)</option>
-                <option value="Universitetni bitirganman" data-uz="Universitetni bitirganman" data-ru="Окончил университет">Universitetni bitirganman</option>
-            </select>
-        </div>
-
-        <!-- 5. GPA -->
-        <div class="card">
-            <div class="card-label" data-uz="O'rtacha ball (GPA) 📊" data-ru="Средний балл (GPA) 📊">O'rtacha ball (GPA) 📊</div>
-            <input type="text" id="gpa" data-uz-ph="Masalan: 4.5 yoki 85%" data-ru-ph="Например: 4.5 или 85%" placeholder="Masalan: 4.5 yoki 85%" oninput="validate()">
-        </div>
-
-        <!-- 6. Certificate Type -->
-        <div class="card">
-            <div class="card-label" data-uz="Til sertifikati 📜" data-ru="Языковой сертификат 📜">Til sertifikati 📜</div>
-            <select id="certType" onchange="onCertChange(); validate()">
-                <option value="" disabled selected data-uz="Tanlang..." data-ru="Выберите...">Tanlang...</option>
-                <option value="IELTS">IELTS</option>
-                <option value="Nemis tili sertifikati" data-uz="Nemis tili sertifikati" data-ru="Сертификат немецкого языка">Nemis tili sertifikati</option>
-                <option value="None" data-uz="Yo'q" data-ru="Нет">Yo'q</option>
-            </select>
-        </div>
-
-        <!-- 7. Certificate Score -->
-        <div class="card" id="certScoreCard" style="display:none;">
-            <div class="card-label" data-uz="Sertifikat darajasi 📜" data-ru="Уровень сертификата 📜">Sertifikat darajasi 📜</div>
-            <select id="certScoreSelect" onchange="validate()">
-                <option value="" disabled selected data-uz="Tanlang..." data-ru="Выберите...">Tanlang...</option>
-                <option value="B1">B1</option>
-                <option value="B2">B2</option>
-                <option value="C1">C1</option>
-                <option value="C2">C2</option>
-            </select>
-        </div>
-
-        <!-- 8. Field of Study -->
-        <div class="card">
-            <div class="card-label" data-uz="Tanlangan soha 💼" data-ru="Направление 💼">Tanlangan soha 💼</div>
-            <select id="fieldOfStudy" onchange="validate()">
-                <option value="" disabled selected data-uz="Tanlang..." data-ru="Выберите...">Tanlang...</option>
-                <option value="Biznes / Iqtisod" data-uz="💼 Biznes / Iqtisod" data-ru="💼 Бизнес / Экономика">💼 Biznes / Iqtisod</option>
-                <option value="IT / Dasturlash" data-uz="💻 IT / Dasturlash" data-ru="💻 IT / Программирование">💻 IT / Dasturlash</option>
-                <option value="Muhandislik" data-uz="⚙️ Muhandislik" data-ru="⚙️ Инженерия">⚙️ Muhandislik</option>
-                <option value="Fan / Tadqiqot" data-uz="🔬 Fan / Tadqiqot" data-ru="🔬 Наука / Исследования">🔬 Fan / Tadqiqot</option>
-                <option value="Dizayn / Arxitektura" data-uz="🎨 Dizayn / Arxitektura" data-ru="🎨 Дизайн / Архитектура">🎨 Dizayn / Arxitektura</option>
-                <option value="Huquqshunoslik" data-uz="⚖️ Huquqshunoslik" data-ru="⚖️ Юриспруденция">⚖️ Huquqshunoslik</option>
-                <option value="Tibbiyot / Farmatsevtika" data-uz="🏥 Tibbiyot / Farmatsevtika" data-ru="🏥 Медицина / Фармацевтика">🏥 Tibbiyot / Farmatsevtika</option>
-                <option value="Boshqa" data-uz="📋 Boshqa" data-ru="📋 Другое">📋 Boshqa</option>
-            </select>
-        </div>
-
-        <!-- 9. Country -->
-        <div class="card">
-            <div class="card-label" data-uz="Qaysi davlatga? ✈️" data-ru="В какую страну? ✈️">Qaysi davlatga? ✈️</div>
-            <select id="country" onchange="onCountryChange(); validate()">
-                <option value="" disabled selected data-uz="Tanlang..." data-ru="Выберите...">Tanlang...</option>
-                <option value="Germaniya">🇩🇪 Germaniya / Германия</option>
-                <option value="Avstriya">🇦🇹 Avstriya / Австрия</option>
-                <option value="Shveytsariya">🇨🇭 Shveytsariya / Швейцария</option>
-            </select>
-        </div>
-
-        <!-- 10. Degree Level -->
-        <div class="card">
-            <div class="card-label" data-uz="Daraja 🎓" data-ru="Уровень 🎓">Daraja 🎓</div>
-            <select id="degreeLevel" onchange="validate()">
-                <option value="" disabled selected data-uz="Tanlang..." data-ru="Выберите...">Tanlang...</option>
-                <option value="Bachelors" data-uz="Bachelors (Bakalavr)" data-ru="Бакалавриат">Bachelors (Bakalavr)</option>
-                <option value="Masters" data-uz="Masters (Magistr)" data-ru="Магистратура">Masters (Magistr)</option>
-            </select>
-        </div>
-
-        <!-- 11. Budget -->
-        <div class="card">
-            <div class="card-label" data-uz="Oylik xarajatlaringiz qancha bo'lishi mumkin? 💰" data-ru="Сколько вы готовы тратить в месяц? 💰">Oylik xarajatlaringiz qancha bo'lishi mumkin? 💰</div>
-            <select id="budget" onchange="validate()">
-                <option value="" disabled selected data-uz="Tanlang..." data-ru="Выберите...">Tanlang...</option>
-                <option value="500$ — 1 000$">500$ — 1 000$</option>
-                <option value="1 000$ — 2 000$">1 000$ — 2 000$</option>
-                <option value="2 000$ dan ko'p" data-uz="2 000$ dan ko'p" data-ru="Больше 2 000$">2 000$ dan ko'p</option>
-            </select>
-        </div>
-
-        <!-- 12. When -->
-        <div class="card">
-            <div class="card-label" data-uz="Qachon boshlamoqchisiz? ⏰" data-ru="Когда планируете начать? ⏰">Qachon boshlamoqchisiz? ⏰</div>
-            <select id="whenStart" onchange="validate()">
-                <option value="" disabled selected data-uz="Tanlang..." data-ru="Выберите...">Tanlang...</option>
-                <option value="Yaqin semestr" data-uz="Yaqin semestr" data-ru="Ближайший семестр">Yaqin semestr</option>
-                <option value="Yarim yildan keyin" data-uz="Yarim yildan keyin" data-ru="Через полгода">Yarim yildan keyin</option>
-                <option value="Bir yildan keyin" data-uz="Bir yildan keyin" data-ru="Через год">Bir yildan keyin</option>
-                <option value="Hali bilmayman" data-uz="Hali bilmayman" data-ru="Ещё не знаю">Hali bilmayman</option>
-            </select>
-        </div>
-
-        <!-- 13. Motivation -->
-        <div class="card">
-            <div class="card-label" data-uz="Maqsadingiz 🎯" data-ru="Ваша цель 🎯">Maqsadingiz 🎯</div>
-            <select id="motivation" onchange="validate()">
-                <option value="" disabled selected data-uz="Tanlang..." data-ru="Выберите...">Tanlang...</option>
-                <option value="Yaxshi ta'lim" data-uz="🎓 Yaxshi ta'lim olish" data-ru="🎓 Качественное образование">🎓 Yaxshi ta'lim olish</option>
-                <option value="Karyera" data-uz="💼 Karyera qurish" data-ru="💼 Построить карьеру">💼 Karyera qurish</option>
-                <option value="Yashash" data-uz="🏠 Chet elda yashash" data-ru="🏠 Жить за границей">🏠 Chet elda yashash</option>
-            </select>
-        </div>
-
-        <!-- Oferta -->
-        <div class="card" style="padding: 14px 18px;">
-            <p class="oferta-text" style="max-width: none; padding: 0;"
-               data-uz="«Yuborish» tugmasini bosish orqali siz shaxsiy ma'lumotlaringizni qayta ishlash va uchinchi shaxslarga taqdim etishga rozilik bildirasiz."
-               data-ru="Нажимая «Отправить», вы соглашаетесь на обработку персональных данных и передачу третьим лицам.">
-                <span id="ofertaMainText">«Yuborish» tugmasini bosish orqali siz shaxsiy ma'lumotlaringizni qayta ishlash va uchinchi shaxslarga taqdim etishga rozilik bildirasiz.</span>
-                <a href="#" onclick="event.preventDefault(); document.getElementById('ofertaModal').classList.add('active');"
-                   data-uz="Batafsil" data-ru="Подробнее" id="ofertaLink">Batafsil</a>
-            </p>
-        </div>
-    </div>
-
-    <!-- Oferta Modal -->
-    <div id="ofertaModal" class="modal-overlay">
-        <div class="modal-content">
-            <h3 id="modalTitle">📋 Shaxsiy ma'lumotlarni qayta ishlash haqida rozilik</h3>
-            <div id="modalBody">
-                <p><b>1.</b> Siz taqdim etgan shaxsiy ma'lumotlar (ism, telefon raqam, ta'lim ma'lumotlari) chet elda ta'lim olish imkoniyatlarini baholash maqsadida qayta ishlanadi.</p>
-                <p><b>2.</b> Ma'lumotlaringiz uchinchi shaxslarga — ta'lim bo'yicha maslahatchilar va hamkor tashkilotlarga taqdim etilishi mumkin.</p>
-                <p><b>3.</b> Ma'lumotlaringiz maxfiy saqlanadi va faqat ta'lim maqsadlarida foydalaniladi.</p>
-                <p><b>4.</b> Siz istalgan vaqtda roziligingizni bekor qilish huquqiga egasiz.</p>
-            </div>
-            <button class="modal-close" onclick="document.getElementById('ofertaModal').classList.remove('active');"
-                    data-uz="Tushunarli ✓" data-ru="Понятно ✓">Tushunarli ✓</button>
-        </div>
-    </div>
-
-    <!-- Result Screen -->
-    <div class="result-screen" id="resultScreen">
-        <!-- Filled by JS -->
-    </div>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
 
 <script>
-    // === TELEGRAM INIT ===
-    const tg = window.Telegram.WebApp;
-    tg.ready(); tg.expand();
-    tg.MainButton.setParams({ text: "YUBORISH", color: "#c4c4c6", is_active: false });
-    tg.MainButton.show();
+// ======================================================================
+//  TELEGRAM
+// ======================================================================
+const tg = (window.Telegram && window.Telegram.WebApp) || {
+    initDataUnsafe: {}, ready() {}, expand() {}, sendData() {}, HapticFeedback: null,
+    MainButton: { hide() {} }, BackButton: null
+};
+try { tg.ready(); tg.expand(); } catch (e) {}
+try { tg.MainButton.hide(); } catch (e) {}
+try { tg.setHeaderColor && tg.setHeaderColor('#070a14'); tg.setBackgroundColor && tg.setBackgroundColor('#070a14'); } catch (e) {}
+try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
 
-    // === CONFIG ===
-    const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwCqMtDSmZFJJAdxpqf742-FQU1m6VQYcFrrDlBwOs9d9rCe1iBiEJhvIZ9SdvZGdkJ/exec";
+// ======================================================================
+//  CONFIG
+// ======================================================================
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwCqMtDSmZFJJAdxpqf742-FQU1m6VQYcFrrDlBwOs9d9rCe1iBiEJhvIZ9SdvZGdkJ/exec";
+const CONSULT_URL = "https://t.me/said_swisss";
+const STEPS = 5;
 
-    // === SAVED RESULT SYSTEM ===
-    function getUserKey() {
-        try {
-            if (tg.initDataUnsafe && tg.initDataUnsafe.user) return 'dach_result_' + tg.initDataUnsafe.user.id;
-        } catch(e) {}
-        return 'dach_result_default';
-    }
-
-    function saveResult(data) {
-        try { localStorage.setItem(getUserKey(), JSON.stringify(data)); } catch(e) {}
-    }
-
-    function checkSavedResult() {
-        try {
-            const saved = localStorage.getItem(getUserKey());
-            if (saved) {
-                const d = JSON.parse(saved);
-                const lang = d.lang || 'uz';
-
-                // Скрываем форму, показываем карточку
-                document.getElementById('formContainer').style.display = 'none';
-                document.getElementById('progressWrap').style.display = 'none';
-                document.getElementById('langSwitcher').style.display = 'none';
-                document.getElementById('savedCard').style.display = 'block';
-                tg.MainButton.hide();
-
-                document.getElementById('savedCardTitle').textContent = lang === 'uz' ? "Sizning natijangiz" : "Ваш результат";
-                document.getElementById('savedProb').textContent = d.probability + '%';
-                document.getElementById('savedProb').style.color = d.probability >= 60 ? 'var(--green)' : (d.probability >= 40 ? 'var(--gold)' : 'var(--red)');
-                document.getElementById('savedProb').style.borderColor = d.probability >= 60 ? 'var(--green)' : (d.probability >= 40 ? 'var(--gold)' : 'var(--red)');
-                document.getElementById('savedName').textContent = d.name;
-
-                // Перевод значений для RU
-                const fieldMap = {
-                    'Biznes / Iqtisod': 'Бизнес / Экономика', 'IT / Dasturlash': 'IT / Программирование',
-                    'Muhandislik': 'Инженерия', 'Fan / Tadqiqot': 'Наука / Исследования',
-                    'Dizayn / Arxitektura': 'Дизайн / Архитектура', 'Huquqshunoslik': 'Юриспруденция',
-                    'Tibbiyot / Farmatsevtika': 'Медицина / Фармацевтика', 'Boshqa': 'Другое'
-                };
-                const countryMap = { 'Germaniya': 'Германия', 'Avstriya': 'Австрия', 'Shveytsariya': 'Швейцария' };
-                const levelMap = { 'Bachelors': 'Бакалавриат', 'Masters': 'Магистратура' };
-
-                const displayField = lang === 'ru' ? (fieldMap[d.field] || d.field) : d.field;
-                const displayCountry = lang === 'ru' ? (countryMap[d.country] || d.country) : d.country;
-                const displayLevel = lang === 'ru' ? (levelMap[d.level] || d.level) : d.level;
-
-                document.getElementById('savedInfo').textContent = displayField + ' → ' + displayCountry + ' (' + displayLevel + ')';
-                document.getElementById('savedCtaBtn').textContent = lang === 'uz' ? "📞 Mutaxassis bilan bog'lanish" : "📞 Связаться со специалистом";
-                document.getElementById('savedDE').textContent = d.probDE + '%';
-                document.getElementById('savedAT').textContent = d.probAT + '%';
-                document.getElementById('savedCH').textContent = d.probCH + '%';
-                document.getElementById('refillBtn').textContent = lang === 'uz' ? "Qaytadan to'ldirish" : "Заполнить заново";
-
-                // Персональный анализ
-                const reportEl = document.getElementById('savedReport');
-                if (reportEl && (d.strengths || d.weaknesses)) {
-                    let reportHTML = '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--hint);margin-bottom:10px;">' + (lang === 'uz' ? 'SHAXSIY TAHLIL' : 'ПЕРСОНАЛЬНЫЙ АНАЛИЗ') + '</div>';
-                    if (d.strengths) d.strengths.forEach(s => { reportHTML += '<div style="display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:13px;line-height:1.5;"><span>✅</span><span>' + s + '</span></div>'; });
-                    if (d.weaknesses) d.weaknesses.forEach(w => { reportHTML += '<div style="display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:13px;line-height:1.5;"><span>⚠️</span><span>' + w + '</span></div>'; });
-                    reportEl.innerHTML = reportHTML;
-                    reportEl.style.display = 'block';
-                }
-
-                // Привилегии консультации
-                const privEl = document.getElementById('savedPrivileges');
-                if (privEl) {
-                    const countryName = lang === 'uz' ? d.country : ({'Germaniya':'Германии','Avstriya':'Австрии','Shveytsariya':'Швейцарии'}[d.country] || d.country);
-                    let privHTML = '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);margin-bottom:10px;">' + (lang === 'uz' ? 'KONSULTATSIYAGA NIMA KIRADI' : 'ЧТО ВХОДИТ В КОНСУЛЬТАЦИЮ') + '</div>';
-                    privHTML += '<div style="display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:13px;line-height:1.5;"><span>🏫</span><span>' + (lang === 'uz' ? countryName + 'da sizga mos 3 ta universitet ro\'yxati' : 'Список 3 подходящих университетов в ' + countryName) + '</span></div>';
-                    privHTML += '<div style="display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:13px;line-height:1.5;"><span>📋</span><span>' + (lang === 'uz' ? 'Hujjatlar ro\'yxati va tayyorlash bo\'yicha yo\'riqnoma' : 'Список документов и инструкция по подготовке') + '</span></div>';
-                    privHTML += '<div style="display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:13px;line-height:1.5;"><span>✈️</span><span>' + (lang === 'uz' ? 'Viza jarayoni bo\'yicha qo\'llanma' : 'Руководство по визовому процессу') + '</span></div>';
-                    privEl.innerHTML = privHTML;
-                    privEl.style.display = 'block';
-                }
-
-                // Стипендия для магистрантов
-                if (d.level === 'Masters') {
-                    const scholEl = document.getElementById('savedScholarship');
-                    if (scholEl) {
-                        scholEl.innerHTML = '<div style="display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:14px;line-height:1.6;"><span style="font-size:20px;">🎓</span><span>' +
-                            (lang === 'uz'
-                                ? "Magistratura talabalariga maxsus stipendiyalar mavjud! Biz sizga DAAD, Deutschlandstipendium va boshqa grant dasturlarini topishda yordam beramiz."
-                                : "Для магистрантов доступны специальные стипендии! Мы поможем найти DAAD, Deutschlandstipendium и другие грантовые программы.") +
-                            '</span></div>';
-                        scholEl.style.display = 'block';
-                    }
-                }
-
-                return true;
-            }
-        } catch(e) {}
-        return false;
-    }
-
-    function resetAndFill() {
-        try { localStorage.removeItem(getUserKey()); } catch(e) {}
-        document.getElementById('savedCard').style.display = 'none';
-        document.getElementById('formContainer').style.display = 'block';
-        document.getElementById('progressWrap').style.display = 'block';
-        document.getElementById('langSwitcher').style.display = 'flex';
-        tg.MainButton.setParams({ text: translations.btnText[currentLang], color: "#c4c4c6", is_active: false });
-        tg.MainButton.show();
-    }
-
-    // Проверяем при загрузке
-    checkSavedResult();
-
-    // === LANGUAGE SYSTEM ===
-    let currentLang = 'uz';
-
-    const translations = {
-        modalTitle: { uz: "📋 Shaxsiy ma'lumotlarni qayta ishlash haqida rozilik", ru: "📋 Согласие на обработку персональных данных" },
-        modalBody: {
-            uz: `<p><b>1.</b> Siz taqdim etgan shaxsiy ma'lumotlar (ism, telefon raqam, ta'lim ma'lumotlari) chet elda ta'lim olish imkoniyatlarini baholash maqsadida qayta ishlanadi.</p>
+// ======================================================================
+//  I18N
+// ======================================================================
+const T = {
+    uz: {
+        brandSub: "Germaniya · Avstriya · Shveytsariya",
+        heroBadge: "Bepul onlayn tekshiruv",
+        heroH1: "Yevropada o'qish <span class='g'>imkoniyatingizni</span> bilib oling",
+        heroP: "5 ta qisqa savolga javob bering — Germaniya, Avstriya va Shveytsariya universitetlariga kirish ehtimolingizni hisoblaymiz.",
+        st1: ["2 daq", "vaqt"], st2: ["3", "davlat"], st3: ["0 $", "bepul"],
+        trust: "<b>847</b> talaba bu oy tekshirdi",
+        start: "Boshlash", next: "Davom etish", submit: "Natijani ko'rish",
+        stepOf: (a, b) => `Qadam <b>${a}</b> / ${b}`,
+        s1t: "Keling, tanishamiz 👋", s1s: "Natijani shaxsiy qilish uchun bir nechta ma'lumot kerak.",
+        name: "Ism va familiya", namePh: "Masalan: Aziz Karimov",
+        age: "Yoshingiz", phone: "Telefon raqam", phoneHint: "Mutaxassis siz bilan shu raqam orqali bog'lanadi",
+        s2t: "Ta'limingiz 🏫", s2s: "Hozir qayerda o'qiyapsiz va baholaringiz qanday?",
+        study: "Hozirgi holatingiz", gSchool: "Maktab", gCollege: "Kollej", gUni: "Universitet", gDone: "Bitirganman",
+        grade: n => `${n}-sinf`, kurs: n => `${n}-kurs`,
+        doneSchool: "Maktab / kollejni", doneUni: "Universitetni",
+        gpa: "O'rtacha ball (GPA)", gpaPh: "Masalan: 4.5 yoki 85%", gpaHint: "5 ballik yoki 100 ballik tizimda yozing",
+        s3t: "Til bilimi 🗣️", s3s: "Til sertifikati — kirishdagi eng muhim omillardan biri.",
+        cert: "Til sertifikati", certIelts: "IELTS", certIeltsD: "Ingliz tili", certDe: "Nemis tili", certDeD: "Goethe, TestDaF, ÖSD", certNo: "Yo'q", certNoD: "Hali topshirmaganman",
+        score: "Sertifikat darajasi",
+        s4t: "Qayerga va nimaga? ✈️", s4s: "Orzuingizdagi davlat va yo'nalishni tanlang.",
+        country: "Davlat", level: "Daraja", lvlB: "Bakalavr", lvlBD: "Bachelors", lvlM: "Magistr", lvlMD: "Masters", mastersLock: "Magistratura uchun universitet talabasi bo'lishingiz kerak",
+        field: "Yo'nalish",
+        s5t: "Rejalaringiz 🎯", s5s: "Oxirgi qadam — va natija tayyor!",
+        budget: "Oylik xarajatlaringiz qancha bo'lishi mumkin?", budgetMore: "2 000$ dan ko'p", swissNote: "Shveytsariyada yashash narxi yuqori — minimal byudjet 1 000$",
+        when: "Qachon boshlamoqchisiz?", motivation: "Maqsadingiz",
+        consent: "«Natijani ko'rish» tugmasini bosish orqali siz shaxsiy ma'lumotlaringizni qayta ishlash va uchinchi shaxslarga taqdim etishga rozilik bildirasiz.",
+        more: "Batafsil",
+        an1: "Akademik ko'rsatkichlar tahlili", an2: "Til darajasi baholanmoqda", an3: "Universitet talablari bilan solishtirish", an4: "Shaxsiy hisobot tayyorlanmoqda",
+        anT: "Profilingiz tahlil qilinmoqda", anS: "Bir necha soniya...",
+        rHello: n => `${n}, sizning natijangiz`, rTitle: c => `${c}ga kirish ehtimoli`,
+        rCap: "kirish ehtimoli",
+        tierHot: "🔥 Yuqori imkoniyat", tierWarm: "⚡ Yaxshi imkoniyat", tierCold: "🌱 Imkoniyat bor — tayyorgarlik kerak",
+        cmpT: "Barcha davlatlar bo'yicha", yours: "SIZ",
+        repT: "Shaxsiy tahlil",
+        perkT: "Konsultatsiyaga nima kiradi",
+        perk1: c => `${c}da sizga mos 3 ta universitet ro'yxati`, perk2: "Hujjatlar ro'yxati va tayyorlash bo'yicha yo'riqnoma", perk3: "Viza jarayoni bo'yicha qo'llanma",
+        schol: "Magistratura talabalariga maxsus stipendiyalar mavjud! Biz sizga DAAD, Deutschlandstipendium va boshqa grant dasturlarini topishda yordam beramiz — xarajatlaringizni sezilarli kamaytirishingiz mumkin.",
+        proof: "Bu oyda <b>847</b> talaba tekshirdi. <b>23</b> tasi allaqachon hujjat topshirmoqda 🚀",
+        cta: "Mutaxassis bilan bog'lanish", ctaNote: "Hozir yozing — 24 soat ichida shaxsiy rejangiz tayyor bo'ladi",
+        refill: "Qaytadan to'ldirish", savedHello: n => `${n}, sizning saqlangan natijangiz`,
+        modalT: "📋 Shaxsiy ma'lumotlarni qayta ishlash haqida rozilik",
+        modalB: `<p><b>1.</b> Siz taqdim etgan shaxsiy ma'lumotlar (ism, telefon raqam, ta'lim ma'lumotlari) chet elda ta'lim olish imkoniyatlarini baholash maqsadida qayta ishlanadi.</p>
                  <p><b>2.</b> Ma'lumotlaringiz uchinchi shaxslarga — ta'lim bo'yicha maslahatchilar va hamkor tashkilotlarga taqdim etilishi mumkin.</p>
                  <p><b>3.</b> Ma'lumotlaringiz maxfiy saqlanadi va faqat ta'lim maqsadlarida foydalaniladi.</p>
                  <p><b>4.</b> Siz istalgan vaqtda roziligingizni bekor qilish huquqiga egasiz.</p>`,
-            ru: `<p><b>1.</b> Предоставленные вами персональные данные (имя, номер телефона, данные об образовании) обрабатываются для оценки возможностей обучения за рубежом.</p>
+        modalOk: "Tushunarli ✓",
+        countries: { Germaniya: "Germaniya", Avstriya: "Avstriya", Shveytsariya: "Shveytsariya" },
+        countriesIn: { Germaniya: "Germaniya", Avstriya: "Avstriya", Shveytsariya: "Shveytsariya" },
+        cDesc: { Germaniya: "Bepul ta'lim", Avstriya: "Arzon ta'lim", Shveytsariya: "Top reyting" },
+    },
+    ru: {
+        brandSub: "Германия · Австрия · Швейцария",
+        heroBadge: "Бесплатная онлайн-проверка",
+        heroH1: "Узнайте свои <span class='g'>шансы</span> на учёбу в Европе",
+        heroP: "Ответьте на 5 коротких вопросов — и мы рассчитаем вероятность поступления в вузы Германии, Австрии и Швейцарии.",
+        st1: ["2 мин", "времени"], st2: ["3", "страны"], st3: ["0 $", "бесплатно"],
+        trust: "<b>847</b> студентов проверили в этом месяце",
+        start: "Начать", next: "Далее", submit: "Узнать результат",
+        stepOf: (a, b) => `Шаг <b>${a}</b> из ${b}`,
+        s1t: "Давайте знакомиться 👋", s1s: "Пара деталей, чтобы результат был персональным.",
+        name: "Имя и фамилия", namePh: "Например: Азиз Каримов",
+        age: "Ваш возраст", phone: "Номер телефона", phoneHint: "По этому номеру с вами свяжется специалист",
+        s2t: "Ваше образование 🏫", s2s: "Где вы сейчас учитесь и какие у вас оценки?",
+        study: "Текущий статус", gSchool: "Школа", gCollege: "Колледж", gUni: "Университет", gDone: "Окончил(а)",
+        grade: n => `${n} класс`, kurs: n => `${n} курс`,
+        doneSchool: "Школу / колледж", doneUni: "Университет",
+        gpa: "Средний балл (GPA)", gpaPh: "Например: 4.5 или 85%", gpaHint: "По 5-балльной или 100-балльной шкале",
+        s3t: "Знание языка 🗣️", s3s: "Языковой сертификат — один из главных факторов при поступлении.",
+        cert: "Языковой сертификат", certIelts: "IELTS", certIeltsD: "Английский", certDe: "Немецкий", certDeD: "Goethe, TestDaF, ÖSD", certNo: "Нет", certNoD: "Ещё не сдавал(а)",
+        score: "Уровень сертификата",
+        s4t: "Куда и на кого? ✈️", s4s: "Выберите страну мечты и направление.",
+        country: "Страна", level: "Уровень", lvlB: "Бакалавриат", lvlBD: "Bachelors", lvlM: "Магистратура", lvlMD: "Masters", mastersLock: "Магистратура доступна студентам и выпускникам вузов",
+        field: "Направление",
+        s5t: "Ваши планы 🎯", s5s: "Последний шаг — и результат готов!",
+        budget: "Сколько вы готовы тратить в месяц?", budgetMore: "Больше 2 000$", swissNote: "В Швейцарии высокая стоимость жизни — минимальный бюджет 1 000$",
+        when: "Когда планируете начать?", motivation: "Ваша цель",
+        consent: "Нажимая «Узнать результат», вы соглашаетесь на обработку персональных данных и передачу третьим лицам.",
+        more: "Подробнее",
+        an1: "Анализ академических показателей", an2: "Оценка уровня языка", an3: "Сравнение с требованиями вузов", an4: "Готовим персональный отчёт",
+        anT: "Анализируем ваш профиль", anS: "Пара секунд...",
+        rHello: n => `${n}, ваш результат`, rTitle: c => `Шанс поступления: ${c}`,
+        rCap: "шанс поступления",
+        tierHot: "🔥 Высокие шансы", tierWarm: "⚡ Хорошие шансы", tierCold: "🌱 Шансы есть — нужна подготовка",
+        cmpT: "По всем странам", yours: "ВЫ",
+        repT: "Персональный анализ",
+        perkT: "Что входит в консультацию",
+        perk1: c => `Список 3 подходящих университетов в ${c}`, perk2: "Список документов и инструкция по подготовке", perk3: "Руководство по визовому процессу",
+        schol: "Для магистрантов доступны специальные стипендии! Мы поможем найти DAAD, Deutschlandstipendium и другие грантовые программы — вы сможете значительно сократить расходы.",
+        proof: "В этом месяце проверили <b>847</b> студентов. <b>23</b> уже подали документы 🚀",
+        cta: "Связаться со специалистом", ctaNote: "Напишите сейчас — персональный план будет готов в течение 24 часов",
+        refill: "Заполнить заново", savedHello: n => `${n}, ваш сохранённый результат`,
+        modalT: "📋 Согласие на обработку персональных данных",
+        modalB: `<p><b>1.</b> Предоставленные вами персональные данные (имя, номер телефона, данные об образовании) обрабатываются для оценки возможностей обучения за рубежом.</p>
                  <p><b>2.</b> Ваши данные могут быть переданы третьим лицам — образовательным консультантам и партнёрским организациям.</p>
                  <p><b>3.</b> Данные хранятся конфиденциально и используются только в образовательных целях.</p>
-                 <p><b>4.</b> Вы вправе отозвать согласие в любое время.</p>`
-        },
-        btnText: { uz: "YUBORISH", ru: "ОТПРАВИТЬ" },
-        resultBtn: { uz: "📞 Mutaxassis bilan bog'lanish", ru: "📞 Связаться со специалистом" },
-        socialProof: {
-            uz: "Bu oyda <b>847</b> talaba tekshirdi. <b>23</b> tasi allaqachon hujjat topshirmoqda 🚀",
-            ru: "В этом месяце проверили <b>847</b> студентов. <b>23</b> уже подали документы 🚀"
-        },
-        compareTitle: { uz: "BARCHA DAVLATLAR BO'YICHA", ru: "ПО ВСЕМ СТРАНАМ" },
-        reportTitle: { uz: "SHAXSIY TAHLIL", ru: "ПЕРСОНАЛЬНЫЙ АНАЛИЗ" },
+                 <p><b>4.</b> Вы вправе отозвать согласие в любое время.</p>`,
+        modalOk: "Понятно ✓",
+        countries: { Germaniya: "Германия", Avstriya: "Австрия", Shveytsariya: "Швейцария" },
+        countriesIn: { Germaniya: "Германии", Avstriya: "Австрии", Shveytsariya: "Швейцарии" },
+        cDesc: { Germaniya: "Бесплатное обучение", Avstriya: "Недорогое обучение", Shveytsariya: "Топ рейтинги" },
+    }
+};
+
+// Option sets — `v` are the exact values the bot and Google Sheet expect. Do not change them.
+const FLAGS = { Germaniya: "🇩🇪", Avstriya: "🇦🇹", Shveytsariya: "🇨🇭" };
+const FIELDS = [
+    { v: "IT / Dasturlash", ic: "💻", uz: "IT / Dasturlash", ru: "IT / Программирование" },
+    { v: "Biznes / Iqtisod", ic: "💼", uz: "Biznes / Iqtisod", ru: "Бизнес / Экономика" },
+    { v: "Muhandislik", ic: "⚙️", uz: "Muhandislik", ru: "Инженерия" },
+    { v: "Tibbiyot / Farmatsevtika", ic: "🏥", uz: "Tibbiyot / Farmatsevtika", ru: "Медицина / Фармацевтика" },
+    { v: "Fan / Tadqiqot", ic: "🔬", uz: "Fan / Tadqiqot", ru: "Наука / Исследования" },
+    { v: "Dizayn / Arxitektura", ic: "🎨", uz: "Dizayn / Arxitektura", ru: "Дизайн / Архитектура" },
+    { v: "Huquqshunoslik", ic: "⚖️", uz: "Huquqshunoslik", ru: "Юриспруденция" },
+    { v: "Boshqa", ic: "📋", uz: "Boshqa", ru: "Другое" },
+];
+const WHEN = [
+    { v: "Yaqin semestr", uz: "Yaqin semestr", ru: "Ближайший семестр" },
+    { v: "Yarim yildan keyin", uz: "Yarim yildan keyin", ru: "Через полгода" },
+    { v: "Bir yildan keyin", uz: "Bir yildan keyin", ru: "Через год" },
+    { v: "Hali bilmayman", uz: "Hali bilmayman", ru: "Ещё не знаю" },
+];
+const MOTIVATION = [
+    { v: "Yaxshi ta'lim", ic: "🎓", uz: "Yaxshi ta'lim olish", ru: "Качественное образование" },
+    { v: "Karyera", ic: "🚀", uz: "Karyera qurish", ru: "Построить карьеру" },
+    { v: "Yashash", ic: "🏠", uz: "Chet elda yashash", ru: "Жить за границей" },
+];
+const BUDGETS = [
+    { v: "500$ — 1 000$", label: () => "500$ — 1 000$", ic: "🪙" },
+    { v: "1 000$ — 2 000$", label: () => "1 000$ — 2 000$", ic: "💵" },
+    { v: "2 000$ dan ko'p", label: l => T[l].budgetMore, ic: "💎" },
+];
+
+// ======================================================================
+//  STATE
+// ======================================================================
+let lang = 'uz';
+try {
+    const lc = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
+    if (lc && /^(ru|be|kk|uk)/.test(lc)) lang = 'ru';
+} catch (e) {}
+
+const S = {
+    name: "", age: "", phone: "", study: "", gpa: "", cert: "", score: "",
+    field: "", country: "", level: "", budget: "", whenStart: "", motivation: ""
+};
+let view = 'hero';      // hero | 1..5 | analyze | result
+let finalPayload = null;
+let dataSent = false;
+
+const $ = id => document.getElementById(id);
+const t = k => T[lang][k];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ======================================================================
+//  SAVED RESULT (localStorage, same key as before)
+// ======================================================================
+function getUserKey() {
+    try { if (tg.initDataUnsafe && tg.initDataUnsafe.user) return 'dach_result_' + tg.initDataUnsafe.user.id; } catch (e) {}
+    return 'dach_result_default';
+}
+function saveResult(d) { try { localStorage.setItem(getUserKey(), JSON.stringify(d)); } catch (e) {} }
+function loadResult() { try { const s = localStorage.getItem(getUserKey()); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function resetAndFill() {
+    try { localStorage.removeItem(getUserKey()); } catch (e) {}
+    Object.keys(S).forEach(k => S[k] = "");
+    finalPayload = null; dataSent = false; savedView = null;
+    go('hero');
+}
+
+// ======================================================================
+//  SOUND + HAPTICS
+// ======================================================================
+let audioCtx = null;
+function initAudio() { if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } }
+function tone(freq, dur, vol, type, when) {
+    try {
+        if (!audioCtx) return;
+        const t0 = audioCtx.currentTime + (when || 0);
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        o.type = type || 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0, t0);
+        g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) {}
+}
+function playClick(type) {
+    if (type === 'select') tone(900, .06, .05);
+    else if (type === 'tick') tone(1200, .03, .025);
+    else if (type === 'pop') tone(880, .09, .05);
+    else if (type === 'next') { tone(660, .08, .05); tone(990, .1, .05, 'sine', .06); }
+    else if (type === 'success') [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, .55, .1, 'sine', i * .11));
+    else if (type === 'warning') { tone(523.25, .3, .08, 'triangle'); tone(659.25, .35, .07, 'triangle', .12); }
+    else if (type === 'error') { tone(392, .3, .07, 'triangle'); tone(440, .35, .06, 'triangle', .14); }
+}
+function playRising(cur, max) { tone(400 + (cur / Math.max(max, 1)) * 800, .05, .035); }
+function haptic(type) {
+    try {
+        const hf = tg.HapticFeedback; if (!hf) return;
+        if (type === 'tick') hf.selectionChanged();
+        else if (type === 'success') { hf.notificationOccurred('success'); [150, 300].forEach(d => setTimeout(() => { try { hf.impactOccurred('heavy'); } catch (e) {} }, d)); setTimeout(() => { try { hf.impactOccurred('medium'); } catch (e) {} }, 500); }
+        else if (type === 'warning') hf.notificationOccurred('warning');
+        else if (type === 'error') hf.notificationOccurred('error');
+        else hf.impactOccurred(type);
+    } catch (e) {}
+}
+
+// ======================================================================
+//  PROBABILITY — identical scoring to the previous version
+// ======================================================================
+function getRandom(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+function parseGpa(gpaRaw) {
+    let gpaStr = String(gpaRaw).replace(/,/g, '.');
+    let gpaVal = 0;
+    if (gpaStr.includes('/')) gpaVal = parseFloat(gpaStr.split('/')[0]);
+    else { let m = gpaStr.match(/\d+(\.\d+)?/); if (m) gpaVal = parseFloat(m[0]); }
+    if (gpaVal > 5) gpaVal = (gpaVal / 100) * 5;
+    return gpaVal;
+}
+
+function calcProbability(country) {
+    const study = S.study, level = S.level, certType = S.cert, certScore = S.score;
+    const gpaVal = parseGpa(S.gpa);
+
+    // 1. GPA Points (0-40)
+    let gpaPoints = 5;
+    if (gpaVal >= 4.8) gpaPoints = 40;
+    else if (gpaVal >= 4.5) gpaPoints = 36;
+    else if (gpaVal >= 4.0) gpaPoints = 32;
+    else if (gpaVal >= 3.5) gpaPoints = 26;
+    else if (gpaVal >= 3.0) gpaPoints = 20;
+    else if (gpaVal >= 2.5) gpaPoints = 12;
+
+    // 2. Cert Points (0-30)
+    let certBase = 0;
+    if (certScore === 'C2') certBase = 30;
+    else if (certScore === 'C1') certBase = 27;
+    else if (certScore === 'B2') certBase = 22;
+    else if (certScore === 'B1') certBase = 15;
+    let certCoeff = 1.0;
+    if (certType === 'None') { certBase = 0; certCoeff = 0; }
+    let certPoints = certBase * certCoeff;
+
+    // 3. Education Points (0-20)
+    let eduPoints = 2;
+    if (level === 'Bachelors') {
+        if (country === 'Germaniya') {
+            if (study === 'Maktab (9-sinf)') eduPoints = 2;
+            else if (study === 'Maktab (10-sinf)') eduPoints = 5;
+            else if (study === 'Maktab (11-sinf)') eduPoints = 8;
+            else if (study.includes('College (1')) eduPoints = 7;
+            else if (study.includes('College (2')) eduPoints = 10;
+            else if (study.includes('College (3')) eduPoints = 12;
+            else if (study === 'Maktabni bitirganman') eduPoints = 12;
+            else if (study === 'Universitet (1-kurs)') eduPoints = 14;
+            else if (study.includes('Universitet (')) eduPoints = 18;
+            else if (study === 'Universitetni bitirganman') eduPoints = 18;
+        } else if (country === 'Avstriya') {
+            if (study === 'Maktab (9-sinf)') eduPoints = 4;
+            else if (study === 'Maktab (10-sinf)') eduPoints = 7;
+            else if (study === 'Maktab (11-sinf)') eduPoints = 10;
+            else if (study.includes('College (1')) eduPoints = 9;
+            else if (study.includes('College (2')) eduPoints = 12;
+            else if (study.includes('College (3')) eduPoints = 14;
+            else if (study === 'Maktabni bitirganman') eduPoints = 14;
+            else if (study === 'Universitet (1-kurs)') eduPoints = 16;
+            else if (study.includes('Universitet (')) eduPoints = 18;
+            else if (study === 'Universitetni bitirganman') eduPoints = 18;
+        } else if (country === 'Shveytsariya') {
+            if (study === 'Maktab (9-sinf)') eduPoints = 1;
+            else if (study === 'Maktab (10-sinf)') eduPoints = 2;
+            else if (study === 'Maktab (11-sinf)') eduPoints = 4;
+            else if (study.includes('College (1')) eduPoints = 3;
+            else if (study.includes('College (2')) eduPoints = 5;
+            else if (study.includes('College (3')) eduPoints = 8;
+            else if (study === 'Maktabni bitirganman') eduPoints = 8;
+            else if (study === 'Universitet (1-kurs)') eduPoints = 14;
+            else if (study.includes('Universitet (')) eduPoints = 18;
+            else if (study === 'Universitetni bitirganman') eduPoints = 18;
+        }
+    } else if (level === 'Masters') {
+        if (study === 'Universitetni bitirganman') eduPoints = 20;
+        else if (study === 'Universitet (4-kurs)') eduPoints = 17;
+        else if (study === 'Universitet (3-kurs)') eduPoints = 13;
+        else if (study.includes('Universitet (')) eduPoints = 6;
+        else eduPoints = 2;
+    }
+
+    let countryMult = 1.0;
+    if (country === 'Shveytsariya') countryMult = 0.95;
+
+    let raw = (gpaPoints + certPoints + eduPoints) * countryMult;
+    return Math.round(Math.max(5, Math.min(97, raw + getRandom(-3, 3))));
+}
+
+function generateReport(country) {
+    const study = S.study, level = S.level, certType = S.cert, certScore = S.score;
+    const gpaVal = parseGpa(S.gpa);
+    const uz = lang === 'uz';
+    const strengths = [], weaknesses = [];
+
+    if (gpaVal >= 4.5) strengths.push(uz ? "Yuqori GPA — kuchli akademik tayyorgarlik" : "Высокий GPA — сильная академическая подготовка");
+    else if (gpaVal < 3.5) weaknesses.push(uz ? "GPA pastroq — qo'shimcha tayyorgarlik kerak" : "GPA ниже среднего — нужна дополнительная подготовка");
+
+    if (certType === 'None') {
+        weaknesses.push(uz ? "Til sertifikati yo'q — bu imkoniyatni sezilarli kamaytiradi" : "Нет языкового сертификата — это значительно снижает шансы");
+    } else if (certScore === 'C1' || certScore === 'C2') {
+        strengths.push(uz ? certType + " " + certScore + " — ajoyib til darajasi" : certType + " " + certScore + " — отличный уровень языка");
+    } else if (certScore === 'B1') {
+        weaknesses.push(uz ? "B1 daraja — ko'pchilik universitetlar B2+ talab qiladi" : "Уровень B1 — большинство вузов требуют B2+");
+    }
+
+    if (study.includes('Maktab') && level === 'Bachelors') {
+        const noteUz = country === 'Germaniya' ? 'Studienkolleg' : (country === 'Shveytsariya' ? "qo'shimcha tayyorgarlik" : "Vorstudienlehrgang");
+        const noteRu = country === 'Germaniya' ? 'Studienkolleg' : (country === 'Shveytsariya' ? "дополнительная подготовка" : "Vorstudienlehrgang");
+        weaknesses.push(uz ? "Maktab talabasi — " + noteUz + " kerak bo'ladi" : "Школьник — потребуется подготовительный курс (" + noteRu + ")");
+    }
+    if (study === 'Universitetni bitirganman' && level === 'Masters') {
+        strengths.push(uz ? "Universitet diplomi — to'g'ridan-to'g'ri magistraturaga" : "Диплом вуза — прямое поступление в магистратуру");
+    }
+    if (strengths.length === 0) strengths.push(uz ? "Siz harakat qilmoqdasiz — bu eng muhim qadam!" : "Вы делаете первый шаг — это самое важное!");
+    return { strengths, weaknesses };
+}
+
+// ======================================================================
+//  RULES / VALIDATION
+// ======================================================================
+const canMasters = () => S.study.includes('Universitet');
+const phoneOk = () => S.phone.replace(/\D/g, '').length >= 12;
+const ageOptions = Array.from({ length: 22 }, (_, i) => String(14 + i));
+
+function stepFields(n) {
+    return ({
+        1: ['name', 'age', 'phone'],
+        2: ['study', 'gpa'],
+        3: S.cert && S.cert !== 'None' ? ['cert', 'score'] : ['cert'],
+        4: ['country', 'level', 'field'],
+        5: ['budget', 'whenStart', 'motivation'],
+    })[n] || [];
+}
+function isFilled(k) {
+    if (k === 'phone') return phoneOk();
+    return String(S[k]).trim() !== '';
+}
+function stepValid(n) { return stepFields(n).every(isFilled); }
+function stepRatio(n) { const f = stepFields(n); return f.filter(isFilled).length / f.length; }
+
+function formatPhone(raw) {
+    let val = raw.replace(/\D/g, '');
+    if (!val.startsWith('998')) val = '998' + val;
+    val = val.substring(0, 12);
+    let f = '+998';
+    if (val.length > 3) f += ' (' + val.substring(3, 5);
+    if (val.length > 5) f += ') ' + val.substring(5, 8);
+    if (val.length > 8) f += '-' + val.substring(8, 10);
+    if (val.length > 10) f += '-' + val.substring(10, 12);
+    return f;
+}
+
+// ======================================================================
+//  COMPONENTS
+// ======================================================================
+const okMark = k => `<span class="ok ${isFilled(k) ? 'on' : ''}" data-ok="${k}">✓</span>`;
+const label = (k, em, text) => `<div class="label"><span class="em">${em}</span>${text}${okMark(k)}</div>`;
+const chip = (k, v, text, dis) => `<button class="chip ${S[k] === v ? 'on' : ''}" data-k="${k}" data-v="${esc(v)}" ${dis ? 'disabled' : ''}>${text}</button>`;
+const tile = (k, v, ic, name, desc, extra, dis) => `<button class="tile ${extra || ''} ${S[k] === v ? 'on' : ''}" data-k="${k}" data-v="${esc(v)}" ${dis ? 'disabled' : ''}>
+    <span class="t-ic">${ic}</span><span><span class="t-name">${name}</span>${desc ? `<span class="t-desc">${desc}</span>` : ''}</span></button>`;
+
+// ======================================================================
+//  VIEWS
+// ======================================================================
+function vHero() {
+    return `<div class="view hero">
+        <div class="flags"><div class="flag-orb f1">🇦🇹</div><div class="flag-orb f2">🇩🇪</div><div class="flag-orb f3">🇨🇭</div></div>
+        <div><span class="badge"><span class="dot"></span>${t('heroBadge')}</span></div>
+        <h1>${t('heroH1')}</h1>
+        <p>${t('heroP')}</p>
+        <div class="stats">
+            <div class="stat"><b>${t('st1')[0]}</b><span>${t('st1')[1]}</span></div>
+            <div class="stat"><b>${t('st2')[0]}</b><span>${t('st2')[1]}</span></div>
+            <div class="stat"><b>${t('st3')[0]}</b><span>${t('st3')[1]}</span></div>
+        </div>
+        <div class="trust"><div class="avatars"><i style="background:#6d7cff">🎓</i><i style="background:#b36dff">📚</i><i style="background:#34d6c5">✈️</i></div><span>${t('trust')}</span></div>
+    </div>`;
+}
+
+function vStep1() {
+    return `<div class="view">
+        <div><h2 class="step-title">${t('s1t')}</h2><p class="step-sub">${t('s1s')}</p></div>
+        <div class="field">${label('name', '👤', t('name'))}
+            <input class="input" id="in_name" data-in="name" type="text" autocomplete="name" placeholder="${esc(t('namePh'))}" value="${esc(S.name)}"></div>
+        <div class="field">${label('age', '🎂', t('age'))}
+            <div class="scroller" id="ageScroller">${ageOptions.map(a => chip('age', a, a)).join('')}</div></div>
+        <div class="field">${label('phone', '📞', t('phone'))}
+            <input class="input" id="in_phone" data-in="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 (__) ___-__-__" value="${esc(S.phone)}">
+            <div class="hint">${t('phoneHint')}</div></div>
+    </div>`;
+}
+
+function vStep2() {
+    return `<div class="view">
+        <div><h2 class="step-title">${t('s2t')}</h2><p class="step-sub">${t('s2s')}</p></div>
+        <div class="field">${label('study', '🏫', t('study'))}
+            <div class="group-name">${t('gSchool')}</div>
+            <div class="chips">${[9, 10, 11].map(n => chip('study', `Maktab (${n}-sinf)`, T[lang].grade(n))).join('')}</div>
+            <div class="group-name">${t('gCollege')}</div>
+            <div class="chips">${[1, 2, 3].map(n => chip('study', `College (${n}-kurs)`, T[lang].kurs(n))).join('')}</div>
+            <div class="group-name">${t('gUni')}</div>
+            <div class="chips">${[1, 2, 3, 4].map(n => chip('study', `Universitet (${n}-kurs)`, T[lang].kurs(n))).join('')}</div>
+            <div class="group-name">${t('gDone')}</div>
+            <div class="chips">${chip('study', 'Maktabni bitirganman', '🎒 ' + t('doneSchool'))}${chip('study', 'Universitetni bitirganman', '🎓 ' + t('doneUni'))}</div>
+        </div>
+        <div class="field">${label('gpa', '📊', t('gpa'))}
+            <input class="input" id="in_gpa" data-in="gpa" type="text" inputmode="decimal" placeholder="${esc(t('gpaPh'))}" value="${esc(S.gpa)}">
+            <div class="hint">${t('gpaHint')}</div></div>
+    </div>`;
+}
+
+function vStep3() {
+    const showScore = S.cert && S.cert !== 'None';
+    return `<div class="view">
+        <div><h2 class="step-title">${t('s3t')}</h2><p class="step-sub">${t('s3s')}</p></div>
+        <div class="field">${label('cert', '📜', t('cert'))}
+            <div class="tiles">
+                ${tile('cert', 'IELTS', '🇬🇧', t('certIelts'), t('certIeltsD'), 'row')}
+                ${tile('cert', 'Nemis tili sertifikati', '🇩🇪', t('certDe'), t('certDeD'), 'row')}
+                ${tile('cert', 'None', '🤷', t('certNo'), t('certNoD'), 'row')}
+            </div></div>
+        <div class="field reveal ${showScore ? 'open' : ''}" id="scoreWrap">${label('score', '🏅', t('score'))}
+            <div class="tiles" style="grid-template-columns:repeat(4,1fr)">
+                ${['B1', 'B2', 'C1', 'C2'].map(s => `<button class="chip ${S.score === s ? 'on' : ''}" style="border-radius:14px;padding:14px 0;font-size:16px;font-family:Unbounded" data-k="score" data-v="${s}">${s}</button>`).join('')}
+            </div></div>
+    </div>`;
+}
+
+function vStep4() {
+    const lockM = !canMasters();
+    return `<div class="view">
+        <div><h2 class="step-title">${t('s4t')}</h2><p class="step-sub">${t('s4s')}</p></div>
+        <div class="field">${label('country', '✈️', t('country'))}
+            <div class="tiles c3">${['Germaniya', 'Avstriya', 'Shveytsariya'].map(c => tile('country', c, FLAGS[c], T[lang].countries[c], T[lang].cDesc[c])).join('')}</div></div>
+        <div class="field">${label('level', '🎓', t('level'))}
+            <div class="tiles c2">
+                ${tile('level', 'Bachelors', '🎒', t('lvlB'), t('lvlBD'))}
+                ${tile('level', 'Masters', '🎓', t('lvlM'), lockM ? '🔒 ' + t('lvlMD') : t('lvlMD'), '', lockM)}
+            </div>
+            ${lockM ? `<div class="hint">🔒 ${t('mastersLock')}</div>` : ''}</div>
+        <div class="field">${label('field', '💼', t('field'))}
+            <div class="chips">${FIELDS.map(f => chip('field', f.v, f.ic + ' ' + f[lang])).join('')}</div></div>
+    </div>`;
+}
+
+function vStep5() {
+    const swiss = S.country === 'Shveytsariya';
+    return `<div class="view">
+        <div><h2 class="step-title">${t('s5t')}</h2><p class="step-sub">${t('s5s')}</p></div>
+        <div class="field">${label('budget', '💰', t('budget'))}
+            <div class="tiles">${BUDGETS.filter(b => !(swiss && b.v === '500$ — 1 000$')).map(b => tile('budget', b.v, b.ic, b.label(lang), '', 'row')).join('')}</div>
+            ${swiss ? `<div class="hint">🇨🇭 ${t('swissNote')}</div>` : ''}</div>
+        <div class="field">${label('whenStart', '⏰', t('when'))}
+            <div class="chips">${WHEN.map(w => chip('whenStart', w.v, w[lang])).join('')}</div></div>
+        <div class="field">${label('motivation', '🎯', t('motivation'))}
+            <div class="tiles">${MOTIVATION.map(m => tile('motivation', m.v, m.ic, m[lang], '', 'row')).join('')}</div></div>
+        <div class="consent"><span>🔐</span><span>${t('consent')} <a href="#" id="openOferta">${t('more')}</a></span></div>
+    </div>`;
+}
+
+function vAnalyze() {
+    return `<div class="view analyze">
+        <div style="position:relative"><div class="orb"></div><div class="orb-core">🎓</div></div>
+        <h2 class="step-title" style="text-align:center">${t('anT')}</h2>
+        <p class="step-sub" style="margin-bottom:0">${t('anS')}</p>
+        <div class="checks">
+            ${['an1', 'an2', 'an3', 'an4'].map((k, i) => `<div class="check" id="chk${i}"><span class="cb">✓</span>${t(k)}</div>`).join('')}
+        </div>
+    </div>`;
+}
+
+function tierOf(p) { return p >= 60 ? 'hot' : (p >= 40 ? 'warm' : 'cold'); }
+function colorOf(p) { return p >= 60 ? 'var(--green)' : (p >= 40 ? 'var(--gold)' : 'var(--red)'); }
+
+function vResult(d, saved) {
+    const L = d.lang || lang, TT = T[L];
+    const p = d.probability, tier = tierOf(p);
+    const firstName = esc(String(d.name || '').split(' ')[0]);
+    const cName = TT.countries[d.country] || d.country;
+    const C = 2 * Math.PI * 100;
+    const tierText = { hot: TT.tierHot, warm: TT.tierWarm, cold: TT.tierCold }[tier];
+    const perkCountry = L === 'uz' ? TT.countriesIn[d.country] : TT.countriesIn[d.country];
+    return `<div class="view result">
+        <div class="r-hello">${saved ? TT.savedHello(firstName) : TT.rHello(firstName)}</div>
+        <div class="r-title">${FLAGS[d.country] || '🌍'} ${TT.rTitle(cName)}</div>
+        <div class="ring">
+            <svg viewBox="0 0 236 236">
+                <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="${tier === 'cold' ? '#ff5d73' : '#6d7cff'}"/>
+                    <stop offset="55%" stop-color="${tier === 'cold' ? '#ff8a5d' : '#a26dff'}"/>
+                    <stop offset="100%" stop-color="${tier === 'hot' ? '#2ee59d' : tier === 'warm' ? '#ffc24b' : '#ffc24b'}"/>
+                </linearGradient></defs>
+                <circle class="ticks" cx="118" cy="118" r="114"/>
+                <circle class="track" cx="118" cy="118" r="100"/>
+                <circle class="val" id="ringVal" cx="118" cy="118" r="100" stroke-dasharray="${C}" stroke-dashoffset="${saved ? C - p / 100 * C : C}"/>
+            </svg>
+            <div class="ring-c"><div class="ring-num" id="ringNum">${saved ? p : 0}<sup>%</sup></div><div class="ring-cap">${TT.rCap}</div></div>
+        </div>
+        <div class="tier ${tier} fx ${saved ? 'in' : ''}"><span>${tierText}</span></div>
+
+        <div class="card fx ${saved ? 'in' : ''}">
+            <div class="card-h">${TT.cmpT}</div>
+            ${['Germaniya', 'Avstriya', 'Shveytsariya'].map(c => {
+                const v = c === 'Germaniya' ? d.probDE : (c === 'Avstriya' ? d.probAT : d.probCH);
+                return `<div class="cmp ${c === d.country ? 'sel' : ''}">
+                    <span class="cmp-f">${FLAGS[c]}</span>
+                    <span class="cmp-n">${TT.countries[c]}${c === d.country ? `<span class="sel-tag">${TT.yours}</span>` : ''}</span>
+                    <div class="cmp-b"><i data-w="${v}" style="background:${colorOf(v)};${saved ? `width:${v}%` : ''}"></i></div>
+                    <span class="cmp-p" style="color:${colorOf(v)}">${v}%</span>
+                </div>`;
+            }).join('')}
+        </div>
+
+        <div class="card fx ${saved ? 'in' : ''}">
+            <div class="card-h">${TT.repT}</div>
+            ${(d.strengths || []).map(s => `<div class="item good"><span class="ic">✅</span><span>${esc(s)}</span></div>`).join('')}
+            ${(d.weaknesses || []).map(w => `<div class="item warn"><span class="ic">⚠️</span><span>${esc(w)}</span></div>`).join('')}
+        </div>
+
+        <div class="card glow fx ${saved ? 'in' : ''}">
+            <div class="card-h">${TT.perkT}</div>
+            <div class="item"><span class="ic">🏫</span><span>${TT.perk1(perkCountry)}</span></div>
+            <div class="item"><span class="ic">📋</span><span>${TT.perk2}</span></div>
+            <div class="item"><span class="ic">✈️</span><span>${TT.perk3}</span></div>
+        </div>
+
+        ${d.level === 'Masters' ? `<div class="card mint fx ${saved ? 'in' : ''}"><div class="item"><span class="ic">🎓</span><span>${TT.schol}</span></div></div>` : ''}
+
+        <div class="proof fx ${saved ? 'in' : ''}"><span style="font-size:22px">👥</span><span>${TT.proof}</span></div>
+
+        <div class="fx ${saved ? 'in' : ''}">
+            <a class="cta" href="${CONSULT_URL}" id="ctaBtn"><span>📞</span>${TT.cta}<span class="arr">→</span></a>
+            <div class="cta-note">${TT.ctaNote}</div>
+            ${saved ? `<button class="ghost" id="refillBtn">↻ ${TT.refill}</button>` : ''}
+        </div>
+    </div>`;
+}
+
+// ======================================================================
+//  RENDER / NAVIGATION
+// ======================================================================
+let lastStepIndex = 0;
+let savedView = null;
+
+function stepIndex(v) { return typeof v === 'number' ? v : (v === 'hero' ? 0 : 99); }
+
+function render(animate) {
+    const app = $('app');
+    let html = '';
+    if (view === 'hero') html = vHero();
+    else if (view === 1) html = vStep1();
+    else if (view === 2) html = vStep2();
+    else if (view === 3) html = vStep3();
+    else if (view === 4) html = vStep4();
+    else if (view === 5) html = vStep5();
+    else if (view === 'analyze') html = vAnalyze();
+    else if (view === 'result') html = vResult(finalPayload, false);
+    else if (view === 'saved') html = vResult(savedView, true);
+
+    const y = window.scrollY;
+    app.innerHTML = html;
+    const v = app.firstElementChild;
+    if (animate && v) {
+        v.classList.add('enter');
+        if (stepIndex(view) < lastStepIndex) v.classList.add('back');
+    }
+    if (!animate) window.scrollTo(0, y);
+
+    // Chrome
+    $('brandSub').textContent = t('brandSub');
+    const seg = $('langSeg');
+    seg.classList.toggle('ru', lang === 'ru');
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+    seg.style.display = (view === 'result' || view === 'saved' || view === 'analyze') ? 'none' : 'flex';
+    document.documentElement.lang = lang;
+
+    updateProgress();
+    updateDock();
+    bindView();
+
+    if (view === 1 && S.age) {
+        const on = document.querySelector('#ageScroller .chip.on');
+        if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+    }
+}
+
+function updateProgress() {
+    const isStep = typeof view === 'number';
+    $('progress').classList.toggle('show', isStep);
+    if (!isStep) return;
+    $('progStep').innerHTML = T[lang].stepOf(view, STEPS);
+    const total = ((view - 1) + stepRatio(view)) / STEPS;
+    $('progPct').textContent = Math.round(total * 100) + '%';
+    [...$('bars').children].forEach((b, i) => {
+        b.classList.toggle('done', i < view - 1);
+        b.classList.toggle('cur', i === view - 1);
+        if (i === view - 1) b.style.setProperty('--p', Math.max(.08, stepRatio(view)));
+    });
+}
+
+function updateDock() {
+    const dock = $('dock'), btn = $('btnMain'), back = $('btnBack');
+    const show = view === 'hero' || typeof view === 'number';
+    dock.classList.toggle('hide', !show);
+    back.style.display = typeof view === 'number' ? 'grid' : 'none';
+    if (view === 'hero') { btn.disabled = false; btn.innerHTML = `${t('start')} <span class="arr">→</span>`; }
+    else if (typeof view === 'number') {
+        btn.disabled = !stepValid(view);
+        btn.innerHTML = view === STEPS ? `✨ ${t('submit')}` : `${t('next')} <span class="arr">→</span>`;
+    }
+    // Native Telegram back button mirrors ours
+    try {
+        if (tg.BackButton) { typeof view === 'number' ? tg.BackButton.show() : tg.BackButton.hide(); }
+    } catch (e) {}
+}
+
+function refreshChecks() {
+    document.querySelectorAll('[data-ok]').forEach(el => el.classList.toggle('on', isFilled(el.dataset.ok)));
+    updateProgress(); updateDock();
+}
+
+function go(next) {
+    lastStepIndex = stepIndex(view);
+    view = next;
+    window.scrollTo({ top: 0 });
+    render(true);
+}
+
+function goNext() {
+    initAudio();
+    if (view === 'hero') { playClick('next'); haptic('medium'); go(1); return; }
+    if (typeof view !== 'number') return;
+    if (!stepValid(view)) {
+        haptic('error');
+        const firstMissing = stepFields(view).find(k => !isFilled(k));
+        const el = document.querySelector(`[data-ok="${firstMissing}"]`);
+        if (el) { const f = el.closest('.field'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        return;
+    }
+    playClick('next'); haptic('medium');
+    if (document.activeElement) document.activeElement.blur();
+    if (view < STEPS) go(view + 1);
+    else submit();
+}
+
+function goBack() {
+    if (typeof view !== 'number') return;
+    haptic('light');
+    go(view === 1 ? 'hero' : view - 1);
+}
+
+function bindView() {
+    document.querySelectorAll('[data-in]').forEach(inp => {
+        inp.addEventListener('input', () => {
+            const k = inp.dataset.in;
+            if (k === 'phone') { inp.value = formatPhone(inp.value); }
+            S[k] = inp.value;
+            refreshChecks();
+        });
+        inp.addEventListener('focus', () => { initAudio(); if (inp.dataset.in === 'phone' && !inp.value) { inp.value = '+998 ('; S.phone = inp.value; } });
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+    });
+    const of = $('openOferta');
+    if (of) of.addEventListener('click', e => { e.preventDefault(); openSheet(); });
+    const cta = $('ctaBtn');
+    if (cta) cta.addEventListener('click', () => {
+        haptic('medium');
+        if (!dataSent && finalPayload) { dataSent = true; try { tg.sendData(JSON.stringify(finalPayload)); } catch (e) {} }
+    });
+    const rf = $('refillBtn');
+    if (rf) rf.addEventListener('click', resetAndFill);
+}
+
+// Chip / tile selection (event delegation)
+$('app').addEventListener('click', e => {
+    const b = e.target.closest('[data-k]');
+    if (!b || b.disabled) return;
+    initAudio();
+    const k = b.dataset.k, v = b.dataset.v;
+    S[k] = v;
+    // Side effects (same rules as before)
+    if (k === 'cert') { S.score = v === 'None' ? "Yo'q" : (S.score === "Yo'q" ? '' : S.score); }
+    if (k === 'study' && !canMasters() && S.level === 'Masters') S.level = '';
+    if (k === 'country' && v === 'Shveytsariya' && S.budget === '500$ — 1 000$') S.budget = '';
+    playClick('select'); haptic('tick');
+    render(false);
+    // Auto-scroll to next empty field for a smooth flow
+    if (typeof view === 'number') {
+        const missing = stepFields(view).find(f => !isFilled(f));
+        const cur = b.closest('.field');
+        if (missing && missing !== k) {
+            const el = document.querySelector(`[data-ok="${missing}"]`);
+            const f = el && el.closest('.field');
+            if (f && cur && f.getBoundingClientRect().top > window.innerHeight * 0.6) {
+                setTimeout(() => f.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+            }
+        }
+    }
+});
+
+$('btnMain').addEventListener('click', goNext);
+$('btnBack').addEventListener('click', goBack);
+try { tg.BackButton && tg.BackButton.onClick(goBack); } catch (e) {}
+
+$('langSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-lang]');
+    if (!b || b.dataset.lang === lang) return;
+    lang = b.dataset.lang;
+    haptic('light');
+    render(false);
+});
+
+// Oferta sheet
+function openSheet() {
+    $('sheetBody').innerHTML = `<h3>${t('modalT')}</h3>${t('modalB')}<button class="btn-main" id="sheetOk">${t('modalOk')}</button>`;
+    $('sheetBg').classList.add('open'); $('sheet').classList.add('open');
+    $('sheetOk').addEventListener('click', closeSheet);
+}
+function closeSheet() { $('sheetBg').classList.remove('open'); $('sheet').classList.remove('open'); }
+$('sheetBg').addEventListener('click', closeSheet);
+
+// ======================================================================
+//  SUBMIT
+// ======================================================================
+function submit() {
+    if (finalPayload) return;
+    const country = S.country;
+    const probDE = calcProbability('Germaniya');
+    const probAT = calcProbability('Avstriya');
+    const probCH = calcProbability('Shveytsariya');
+    const prob = country === 'Germaniya' ? probDE : (country === 'Avstriya' ? probAT : probCH);
+
+    let username = "Anonim";
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        username = tg.initDataUnsafe.user.username || (tg.initDataUnsafe.user.first_name + " (ID:" + tg.initDataUnsafe.user.id + ")");
+    }
+
+    const certScore = S.cert === 'None' ? "Yo'q" : S.score;
+    finalPayload = {
+        name: S.name.trim(), age: S.age, phone: S.phone.trim(), study: S.study, gpa: S.gpa.trim(),
+        cert: S.cert, score: certScore, field: S.field, country, level: S.level,
+        budget: S.budget, whenStart: S.whenStart, motivation: S.motivation,
+        probability: prob, probDE, probAT, probCH, username, lang
     };
 
-    function setLang(lang) {
-        currentLang = lang;
-        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-        document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+    // Google Sheets
+    try {
+        fetch(GOOGLE_SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(finalPayload) }).catch(() => {});
+    } catch (e) { console.log("Sheets error:", e); }
 
-        // Update labels
-        document.querySelectorAll('[data-' + lang + ']').forEach(el => {
-            el.textContent = el.getAttribute('data-' + lang);
-        });
+    const report = generateReport(country);
+    finalPayload.strengths = report.strengths;
+    finalPayload.weaknesses = report.weaknesses;
+    saveResult(finalPayload);
 
-        // Update placeholders
-        document.querySelectorAll('[data-' + lang + '-ph]').forEach(el => {
-            el.placeholder = el.getAttribute('data-' + lang + '-ph');
-        });
+    // Analyzing screen
+    go('analyze');
+    [0, 1, 2, 3].forEach(i => setTimeout(() => {
+        const c = $('chk' + i); if (c) c.classList.add('done');
+        playClick('pop'); haptic('soft');
+    }, 450 + i * 520));
+    setTimeout(showResult, 450 + 4 * 520 + 250);
 
-        // Update select options
-        document.querySelectorAll('select option[data-' + lang + ']').forEach(opt => {
-            opt.textContent = opt.getAttribute('data-' + lang);
-        });
+    // Safety net: deliver data to the bot even if the CTA is never tapped
+    setTimeout(() => {
+        if (!dataSent) { dataSent = true; try { tg.sendData(JSON.stringify(finalPayload)); } catch (e) {} }
+    }, 25000);
+}
 
-        // Update modal
-        document.getElementById('modalTitle').innerHTML = translations.modalTitle[lang];
-        document.getElementById('modalBody').innerHTML = translations.modalBody[lang];
+function showResult() {
+    go('result');
+    const prob = finalPayload.probability;
+    const C = 2 * Math.PI * 100;
+    const ring = $('ringVal'), num = $('ringNum');
+    let cur = 0;
 
-        // Update oferta main text
-        const ofertaP = document.querySelector('[data-' + lang + ']#ofertaMainText') ||
-                        document.getElementById('ofertaMainText');
-        if (ofertaP) {
-            const parent = ofertaP.parentElement;
-            if (parent && parent.getAttribute('data-' + lang)) {
-                ofertaP.textContent = parent.getAttribute('data-' + lang);
-            }
-        }
-
-        // Update MainButton
-        if (!finalPayload) {
-            tg.MainButton.setParams({ text: translations.btnText[lang] });
-        }
+    function step() {
+        cur++;
+        haptic('tick'); playRising(cur, prob);
+        num.innerHTML = cur + '<sup>%</sup>';
+        ring.style.strokeDashoffset = C - (cur / 100) * C;
+        if (cur >= prob) return finish();
+        let speed = 22;
+        if (cur > prob * 0.7) speed = 45;
+        if (cur > prob * 0.9) speed = 80;
+        setTimeout(step, speed);
     }
+    function finish() {
+        num.style.transition = 'transform .4s cubic-bezier(.34,1.56,.64,1)';
+        num.style.transform = 'scale(1.12)';
+        setTimeout(() => { num.style.transform = 'scale(1)'; }, 220);
 
-    // === AGE OPTIONS ===
-    const ageSelect = document.getElementById('age');
-    for (let i = 14; i <= 35; i++) {
-        const opt = document.createElement('option');
-        opt.value = i; opt.textContent = i;
-        ageSelect.appendChild(opt);
-    }
+        document.querySelectorAll('.fx').forEach((el, i) => setTimeout(() => { el.classList.add('in'); if (i < 4) { haptic('soft'); playClick('pop'); } }, 150 + i * 160));
+        setTimeout(() => document.querySelectorAll('.cmp-b i').forEach(b => b.style.width = b.dataset.w + '%'), 450);
 
-    // === PHONE FORMATTER ===
-    function formatPhone(input) {
-        let val = input.value.replace(/\D/g, '');
-        if (!val.startsWith('998')) val = '998' + val;
-        let f = '+998';
-        if (val.length > 3) f += ' (' + val.substring(3, 5);
-        if (val.length > 5) f += ') ' + val.substring(5, 8);
-        if (val.length > 8) f += '-' + val.substring(8, 10);
-        if (val.length > 10) f += '-' + val.substring(10, 12);
-        input.value = f;
-    }
-
-    // === CERT CHANGE ===
-    function onCertChange() {
-        const cert = document.getElementById('certType').value;
-        const scoreCard = document.getElementById('certScoreCard');
-        scoreCard.style.display = (cert === 'None' || cert === '') ? 'none' : 'block';
-        if (cert === 'None') document.getElementById('certScoreSelect').value = "Yo'q";
-    }
-
-    // === STUDY CHANGE (Masters logic) ===
-    function onStudyChange() {
-        const study = document.getElementById('currentStudy').value;
-        const degreeSelect = document.getElementById('degreeLevel');
-        const mastersOpt = degreeSelect.querySelector('option[value="Masters"]');
-
-        // Masters only for uni students
-        const canMasters = study.includes('Universitet') || study.includes('Universitetni');
-        if (!canMasters && degreeSelect.value === 'Masters') degreeSelect.value = '';
-        if (mastersOpt) mastersOpt.disabled = !canMasters;
-    }
-
-    // === COUNTRY CHANGE (budget filter for Switzerland) ===
-    function onCountryChange() {
-        const country = document.getElementById('country').value;
-        const budgetSelect = document.getElementById('budget');
-        const has500 = budgetSelect.querySelector('option[value="500$ — 1 000$"]');
-
-        if (country === 'Shveytsariya') {
-            if (has500) {
-                has500.remove();
-                if (budgetSelect.value === '500$ — 1 000$') budgetSelect.value = '';
-            }
-        } else {
-            if (!budgetSelect.querySelector('option[value="500$ — 1 000$"]')) {
-                const opt = document.createElement('option');
-                opt.value = '500$ — 1 000$';
-                opt.textContent = '500$ — 1 000$';
-                budgetSelect.insertBefore(opt, budgetSelect.options[1]);
-            }
-        }
-    }
-
-    // === VALIDATION ===
-    let finalPayload = null;
-
-    function validate() {
-        if (finalPayload) return;
-        initAudio();
-        playClick('select');
-        safeVibrate('light');
-
-        const fields = ['fullName', 'age', 'phone', 'currentStudy', 'gpa', 'certType',
-                       'fieldOfStudy', 'country', 'degreeLevel', 'budget', 'whenStart', 'motivation'];
-        let filled = 0;
-        let total = fields.length;
-        let isValid = true;
-
-        fields.forEach(id => {
-            const el = document.getElementById(id);
-            const val = el.value.trim();
-            if (val && val !== '') filled++;
-            else isValid = false;
-        });
-
-        // Cert score required if cert is not None
-        const cert = document.getElementById('certType').value;
-        if (cert && cert !== 'None') {
-            total++;
-            const score = document.getElementById('certScoreSelect').value;
-            if (score && score !== '') filled++;
-            else isValid = false;
-        }
-
-        // Phone validation
-        const phoneDigits = document.getElementById('phone').value.replace(/\D/g, '').length;
-        if (phoneDigits < 12) isValid = false;
-
-        tg.MainButton.setParams({
-            color: isValid ? "#3b82f6" : "#c4c4c6",
-            is_active: isValid,
-            text: translations.btnText[currentLang]
-        });
-
-        document.getElementById('progressBar').style.width = (filled / total * 100) + '%';
-    }
-
-    // === HAPTIC FEEDBACK ===
-    // === PREMIUM SOUND SYSTEM (Web Audio API) ===
-    let audioCtx = null;
-
-    function initAudio() {
-        if (!audioCtx) {
-            try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
-        }
-    }
-
-    function playClick(type) {
-        try {
-            if (!audioCtx) return;
-            const t = audioCtx.currentTime;
-
-            if (type === 'select') {
-                // Мягкий клик при выборе поля
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.connect(g); g.connect(audioCtx.destination);
-                osc.frequency.value = 800; osc.type = 'sine';
-                g.gain.setValueAtTime(0.06, t);
-                g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-                osc.start(t); osc.stop(t + 0.05);
-            }
-            else if (type === 'tick') {
-                // Тик при заполнении кольца — частота растёт
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.connect(g); g.connect(audioCtx.destination);
-                osc.frequency.value = 1200; osc.type = 'sine';
-                g.gain.setValueAtTime(0.03, t);
-                g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
-                osc.start(t); osc.stop(t + 0.03);
-            }
-            else if (type === 'pop') {
-                // Поп при появлении блока
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.connect(g); g.connect(audioCtx.destination);
-                osc.frequency.value = 880; osc.type = 'sine';
-                g.gain.setValueAtTime(0.06, t);
-                g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-                osc.start(t); osc.stop(t + 0.08);
-            }
-            else if (type === 'success') {
-                // Мажорный аккорд C-E-G
-                [523.25, 659.25, 783.99].forEach((freq, i) => {
-                    const osc = audioCtx.createOscillator();
-                    const g = audioCtx.createGain();
-                    osc.connect(g); g.connect(audioCtx.destination);
-                    osc.frequency.value = freq; osc.type = 'sine';
-                    const st = t + i * 0.12;
-                    g.gain.setValueAtTime(0, st);
-                    g.gain.linearRampToValueAtTime(0.12, st + 0.05);
-                    g.gain.exponentialRampToValueAtTime(0.001, st + 0.5);
-                    osc.start(st); osc.stop(st + 0.5);
-                });
-            }
-            else if (type === 'warning') {
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.connect(g); g.connect(audioCtx.destination);
-                osc.frequency.value = 440; osc.type = 'triangle';
-                g.gain.setValueAtTime(0.08, t);
-                g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-                osc.start(t); osc.stop(t + 0.25);
-            }
-            else if (type === 'error') {
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.connect(g); g.connect(audioCtx.destination);
-                osc.frequency.value = 220; osc.type = 'sawtooth';
-                g.gain.setValueAtTime(0.06, t);
-                g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-                osc.start(t); osc.stop(t + 0.15);
-            }
-        } catch(e) {}
-    }
-
-    function playRising(percent, maxPercent) {
-        try {
-            if (!audioCtx) return;
-            const freq = 400 + (percent / maxPercent) * 800;
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.connect(g); g.connect(audioCtx.destination);
-            osc.frequency.value = freq; osc.type = 'sine';
-            const t = audioCtx.currentTime;
-            g.gain.setValueAtTime(0.04, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-            osc.start(t); osc.stop(t + 0.05);
-        } catch(e) {}
-    }
-
-    function safeVibrate(type) {
-        try {
-            const hf = tg.HapticFeedback;
-            if (!hf) return;
-            if (type === 'tick') {
-                if (hf.selectionChanged) hf.selectionChanged();
-            }
-            else if (type === 'success') {
-                // Премиум паттерн: нотификация + тройной импакт
-                if (hf.notificationOccurred) hf.notificationOccurred('success');
-                setTimeout(() => { try { hf.impactOccurred('heavy'); } catch(e){} }, 150);
-                setTimeout(() => { try { hf.impactOccurred('heavy'); } catch(e){} }, 300);
-                setTimeout(() => { try { hf.impactOccurred('medium'); } catch(e){} }, 500);
-            }
-            else if (type === 'warning') {
-                if (hf.notificationOccurred) hf.notificationOccurred('warning');
-                setTimeout(() => { try { hf.impactOccurred('medium'); } catch(e){} }, 200);
-                setTimeout(() => { try { hf.impactOccurred('light'); } catch(e){} }, 400);
-            }
-            else if (type === 'error') {
-                if (hf.notificationOccurred) hf.notificationOccurred('error');
-                setTimeout(() => { try { hf.impactOccurred('rigid'); } catch(e){} }, 200);
-            }
-            else if (type === 'soft') {
-                if (hf.impactOccurred) hf.impactOccurred('soft');
-            }
-            else if (type === 'light') {
-                if (hf.impactOccurred) hf.impactOccurred('light');
-            }
-            else if (type === 'medium') {
-                if (hf.impactOccurred) hf.impactOccurred('medium');
-            }
-            else if (type === 'heavy') {
-                if (hf.impactOccurred) hf.impactOccurred('heavy');
-            }
-            else if (type === 'rigid') {
-                if (hf.impactOccurred) hf.impactOccurred('rigid');
-            }
-        } catch (e) {}
-    }
-
-    // === PROBABILITY CALCULATION ===
-    function getRandom(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-
-    function calcProbability(country) {
-        const study = document.getElementById('currentStudy').value;
-        const level = document.getElementById('degreeLevel').value;
-        const certType = document.getElementById('certType').value;
-        const certScore = document.getElementById('certScoreSelect').value;
-
-        // GPA parsing
-        let gpaStr = document.getElementById('gpa').value.replace(/,/g, '.');
-        let gpaVal = 0;
-        if (gpaStr.includes('/')) gpaVal = parseFloat(gpaStr.split('/')[0]);
-        else { let m = gpaStr.match(/\d+(\.\d+)?/); if (m) gpaVal = parseFloat(m[0]); }
-        if (gpaVal > 5) gpaVal = (gpaVal / 100) * 5;
-
-        // 1. GPA Points (0-40)
-        let gpaPoints = 5;
-        if (gpaVal >= 4.8) gpaPoints = 40;
-        else if (gpaVal >= 4.5) gpaPoints = 36;
-        else if (gpaVal >= 4.0) gpaPoints = 32;
-        else if (gpaVal >= 3.5) gpaPoints = 26;
-        else if (gpaVal >= 3.0) gpaPoints = 20;
-        else if (gpaVal >= 2.5) gpaPoints = 12;
-
-        // 2. Cert Points (0-30)
-        let certBase = 0;
-        if (certScore === 'C2') certBase = 30;
-        else if (certScore === 'C1') certBase = 27;
-        else if (certScore === 'B2') certBase = 22;
-        else if (certScore === 'B1') certBase = 15;
-
-        // Both IELTS and Nemis = ×1.0
-        let certCoeff = 1.0;
-        if (certType === 'None') { certBase = 0; certCoeff = 0; }
-        let certPoints = certBase * certCoeff;
-
-        // 3. Education Points (0-20)
-        let eduPoints = 2;
-
-        if (level === 'Bachelors') {
-            if (country === 'Germaniya') {
-                if (study === 'Maktab (9-sinf)') eduPoints = 2;
-                else if (study === 'Maktab (10-sinf)') eduPoints = 5;
-                else if (study === 'Maktab (11-sinf)') eduPoints = 8;
-                else if (study.includes('College (1')) eduPoints = 7;
-                else if (study.includes('College (2')) eduPoints = 10;
-                else if (study.includes('College (3')) eduPoints = 12;
-                else if (study === 'Maktabni bitirganman') eduPoints = 12;
-                else if (study === 'Universitet (1-kurs)') eduPoints = 14;
-                else if (study.includes('Universitet (')) eduPoints = 18;
-                else if (study === 'Universitetni bitirganman') eduPoints = 18;
-            } else if (country === 'Avstriya') {
-                if (study === 'Maktab (9-sinf)') eduPoints = 4;
-                else if (study === 'Maktab (10-sinf)') eduPoints = 7;
-                else if (study === 'Maktab (11-sinf)') eduPoints = 10;
-                else if (study.includes('College (1')) eduPoints = 9;
-                else if (study.includes('College (2')) eduPoints = 12;
-                else if (study.includes('College (3')) eduPoints = 14;
-                else if (study === 'Maktabni bitirganman') eduPoints = 14;
-                else if (study === 'Universitet (1-kurs)') eduPoints = 16;
-                else if (study.includes('Universitet (')) eduPoints = 18;
-                else if (study === 'Universitetni bitirganman') eduPoints = 18;
-            } else if (country === 'Shveytsariya') {
-                if (study === 'Maktab (9-sinf)') eduPoints = 1;
-                else if (study === 'Maktab (10-sinf)') eduPoints = 2;
-                else if (study === 'Maktab (11-sinf)') eduPoints = 4;
-                else if (study.includes('College (1')) eduPoints = 3;
-                else if (study.includes('College (2')) eduPoints = 5;
-                else if (study.includes('College (3')) eduPoints = 8;
-                else if (study === 'Maktabni bitirganman') eduPoints = 8;
-                else if (study === 'Universitet (1-kurs)') eduPoints = 14;
-                else if (study.includes('Universitet (')) eduPoints = 18;
-                else if (study === 'Universitetni bitirganman') eduPoints = 18;
-            }
-        } else if (level === 'Masters') {
-            if (study === 'Universitetni bitirganman') eduPoints = 20;
-            else if (study === 'Universitet (4-kurs)') eduPoints = 17;
-            else if (study === 'Universitet (3-kurs)') eduPoints = 13;
-            else if (study.includes('Universitet (')) eduPoints = 6;
-            else eduPoints = 2;
-        }
-
-        // Country multiplier
-        let countryMult = 1.0;
-        if (country === 'Shveytsariya') countryMult = 0.95;
-
-        let raw = (gpaPoints + certPoints + eduPoints) * countryMult;
-        let prob = Math.round(Math.max(5, Math.min(97, raw + getRandom(-3, 3))));
-        return prob;
-    }
-
-    // === GENERATE REPORT ===
-    function generateReport(prob, country) {
-        const study = document.getElementById('currentStudy').value;
-        const level = document.getElementById('degreeLevel').value;
-        const certType = document.getElementById('certType').value;
-        const certScore = document.getElementById('certScoreSelect').value;
-        const gpaStr = document.getElementById('gpa').value;
-
-        let strengths = [];
-        let weaknesses = [];
-
-        // GPA
-        let gpaVal = 0;
-        let g = gpaStr.replace(/,/g, '.'); if (g.includes('/')) gpaVal = parseFloat(g.split('/')[0]); else { let m = g.match(/\d+(\.\d+)?/); if (m) gpaVal = parseFloat(m[0]); } if (gpaVal > 5) gpaVal = (gpaVal / 100) * 5;
-        if (gpaVal >= 4.5) strengths.push(currentLang === 'uz' ? "Yuqori GPA — kuchli akademik tayyorgarlik" : "Высокий GPA — сильная академическая подготовка");
-        else if (gpaVal < 3.5) weaknesses.push(currentLang === 'uz' ? "GPA pastroq — qo'shimcha tayyorgarlik kerak" : "GPA ниже среднего — нужна дополнительная подготовка");
-
-        // Cert
-        if (certType === 'None') {
-            weaknesses.push(currentLang === 'uz' ? "Til sertifikati yo'q — bu imkoniyatni sezilarli kamaytiradi" : "Нет языкового сертификата — это значительно снижает шансы");
-        } else {
-            if (certScore === 'C1' || certScore === 'C2') {
-                strengths.push(currentLang === 'uz' ? certType + " " + certScore + " — ajoyib til darajasi" : certType + " " + certScore + " — отличный уровень языка");
-            } else if (certScore === 'B1') {
-                weaknesses.push(currentLang === 'uz' ? "B1 daraja — ko'pchilik universitetlar B2+ talab qiladi" : "Уровень B1 — большинство вузов требуют B2+");
-            }
-        }
-
-        // Edu
-        if (study.includes('Maktab') && level === 'Bachelors') {
-            let noteUz = country === 'Germaniya' ? 'Studienkolleg' : (country === 'Shveytsariya' ? "qo'shimcha tayyorgarlik" : "Vorstudienlehrgang");
-            let noteRu = country === 'Germaniya' ? 'Studienkolleg' : (country === 'Shveytsariya' ? "дополнительная подготовка" : "Vorstudienlehrgang");
-            weaknesses.push(currentLang === 'uz' ? "Maktab talabasi — " + noteUz + " kerak bo'ladi" : "Школьник — потребуется подготовительный курс (" + noteRu + ")");
-        }
-        if (study === 'Universitetni bitirganman' && level === 'Masters') {
-            strengths.push(currentLang === 'uz' ? "Universitet diplomi — to'g'ridan-to'g'ri magistraturaga" : "Диплом вуза — прямое поступление в магистратуру");
-        }
-
-        if (strengths.length === 0) strengths.push(currentLang === 'uz' ? "Siz harakat qilmoqdasiz — bu eng muhim qadam!" : "Вы делаете первый шаг — это самое важное!");
-
-        return { strengths, weaknesses };
-    }
-
-    // === MAIN BUTTON HANDLER ===
-    tg.MainButton.onClick(() => {
-        if (finalPayload) return;
-        initAudio(); // Уже отправлено
-
-        const name = document.getElementById('fullName').value.trim();
-        const age = document.getElementById('age').value;
-        const phone = document.getElementById('phone').value.trim();
-        const study = document.getElementById('currentStudy').value;
-        const gpa = document.getElementById('gpa').value.trim();
-        const certType = document.getElementById('certType').value;
-        const certScore = certType === 'None' ? "Yo'q" : document.getElementById('certScoreSelect').value;
-        const field = document.getElementById('fieldOfStudy').value;
-        const country = document.getElementById('country').value;
-        const level = document.getElementById('degreeLevel').value;
-        const budget = document.getElementById('budget').value;
-        const whenStart = document.getElementById('whenStart').value;
-        const motivation = document.getElementById('motivation').value;
-
-        // Calculate for all 3 countries
-        const probDE = calcProbability('Germaniya');
-        const probAT = calcProbability('Avstriya');
-        const probCH = calcProbability('Shveytsariya');
-        const prob = country === 'Germaniya' ? probDE : (country === 'Avstriya' ? probAT : probCH);
-
-        // Username
-        let username = "Anonim";
-        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            username = tg.initDataUnsafe.user.username || (tg.initDataUnsafe.user.first_name + " (ID:" + tg.initDataUnsafe.user.id + ")");
-        }
-
-        finalPayload = {
-            name, age, phone, study, gpa, cert: certType, score: certScore,
-            field, country, level, budget, whenStart, motivation,
-            probability: prob, probDE, probAT, probCH, username, lang: currentLang
-        };
-
-        // Send to Google Sheets
-            // Отправка в Google Sheets
+        if (prob >= 60) {
             try {
-                fetch(GOOGLE_SHEET_URL, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain" },
-                    body: JSON.stringify(finalPayload)
-                });
-            } catch(e) { console.log("Sheets error:", e); }
-
-            // Сохраняем результат для повторного показа
-            const report = generateReport(prob, country);
-            finalPayload.strengths = report.strengths;
-            finalPayload.weaknesses = report.weaknesses;
-            saveResult(finalPayload);
-
-        // Build result screen
-        const rs = document.getElementById('resultScreen');
-
-        const flags = { Germaniya: '🇩🇪', Avstriya: '🇦🇹', Shveytsariya: '🇨🇭' };
-        const names = { Germaniya: currentLang === 'uz' ? 'Germaniya' : 'Германия', Avstriya: currentLang === 'uz' ? 'Avstriya' : 'Австрия', Shveytsariya: currentLang === 'uz' ? 'Shveytsariya' : 'Швейцария' };
-
-        const probColor = prob >= 65 ? 'var(--green)' : (prob >= 40 ? 'var(--gold)' : 'var(--red)');
-        const maxProb = Math.max(probDE, probAT, probCH);
-
-        rs.innerHTML = `
-            <div class="ring-wrap">
-                <svg viewBox="0 0 200 200">
-                    <circle class="ring-bg" cx="100" cy="100" r="80"/>
-                    <circle class="ring-fill" id="animCircle" cx="100" cy="100" r="80"
-                        stroke-dasharray="${80*2*Math.PI} ${80*2*Math.PI}"
-                        stroke-dashoffset="${80*2*Math.PI}"/>
-                </svg>
-                <div class="ring-num" id="ringNum">0<span>%</span></div>
-            </div>
-
-            <div class="social-proof fade-up">${translations.socialProof[currentLang]}</div>
-
-            <div class="compare-wrap fade-up">
-                <div class="compare-title">${translations.compareTitle[currentLang]}</div>
-                ${['Germaniya','Avstriya','Shveytsariya'].map(c => {
-                    const p = c === 'Germaniya' ? probDE : (c === 'Avstriya' ? probAT : probCH);
-                    const col = p >= 65 ? 'var(--green)' : (p >= 40 ? 'var(--gold)' : 'var(--red)');
-                    const isSelected = c === country ? 'font-weight:700;' : '';
-                    return `<div class="compare-row">
-                        <span class="compare-flag">${flags[c]}</span>
-                        <span class="compare-name" style="${isSelected}">${names[c]}</span>
-                        <div class="compare-bar-wrap"><div class="compare-bar" id="bar_${c}" style="width:0%;background:${col};"></div></div>
-                        <span class="compare-pct" style="color:${col};" id="pct_${c}">0%</span>
-                    </div>`;
-                }).join('')}
-            </div>
-
-            <div class="report-card fade-up">
-                <div class="report-title">${translations.reportTitle[currentLang]}</div>
-                ${report.strengths.map(s => `<div class="report-item"><span class="report-icon">✅</span><span>${s}</span></div>`).join('')}
-                ${report.weaknesses.map(w => `<div class="report-item"><span class="report-icon">⚠️</span><span>${w}</span></div>`).join('')}
-            </div>
-
-            <div class="report-card fade-up" style="border: 1px solid rgba(59,130,246,0.3); background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(16,185,129,0.08));">
-                <div class="report-title" style="color: var(--accent);">${currentLang === 'uz' ? "KONSULTATSIYAGA NIMA KIRADI" : "ЧТО ВХОДИТ В КОНСУЛЬТАЦИЮ"}</div>
-                <div class="report-item"><span class="report-icon">🏫</span><span>${currentLang === 'uz' ? `${names[country]}da sizga mos 3 ta universitet ro'yxati` : `Список 3 подходящих университетов в ${names[country]}`}</span></div>
-                <div class="report-item"><span class="report-icon">📋</span><span>${currentLang === 'uz' ? "Hujjatlar ro'yxati va tayyorlash bo'yicha yo'riqnoma" : "Список документов и инструкция по подготовке"}</span></div>
-                <div class="report-item"><span class="report-icon">✈️</span><span>${currentLang === 'uz' ? "Viza jarayoni bo'yicha qo'llanma" : "Руководство по визовому процессу"}</span></div>
-            </div>
-
-            ${level === 'Masters' ? `
-            <div class="report-card fade-up" style="border: 1px solid rgba(16,185,129,0.3); background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(59,130,246,0.05));">
-                <div class="report-item" style="padding:4px 0;">
-                    <span class="report-icon" style="font-size:20px;">🎓</span>
-                    <span style="font-size:14px;line-height:1.6;">
-                        ${currentLang === 'uz'
-                            ? "Magistratura talabalariga maxsus stipendiyalar mavjud! Biz sizga DAAD, Deutschlandstipendium va boshqa grant dasturlarini topishda yordam beramiz — xarajatlaringizni sezilarli kamaytirishingiz mumkin."
-                            : "Для магистрантов доступны специальные стипендии! Мы поможем найти DAAD, Deutschlandstipendium и другие грантовые программы — вы сможете значительно сократить расходы."}
-                    </span>
-                </div>
-            </div>
-            ` : ''}
-
-            <a class="cta-btn fade-up" href="https://t.me/said_swisss" id="ctaBtn" onclick="if (!dataSent) { dataSent = true; try { tg.sendData(JSON.stringify(finalPayload)); } catch(e) {} }">
-                ${translations.resultBtn[currentLang]}
-            </a>
-
-            <p class="oferta-text fade-up" style="margin-top:4px;">
-                ${currentLang === 'uz' ? "Hozir yozing — 24 soat ichida shaxsiy rejangiz tayyor bo'ladi" : "Напишите сейчас — персональный план будет готов в течение 24 часов"}
-            </p>
-        `;
-
-        // Show result screen
-        // Убираем клавиатуру и форму
-        document.activeElement.blur();
-        document.getElementById('formContainer').style.display = 'none';
-        document.getElementById('resultScreen').classList.add('active');
-        tg.MainButton.hide();
-
-        // Animate
-        const circumference = 80 * 2 * Math.PI;
-        const circle = document.getElementById('animCircle');
-        let current = 0;
-
-        function animateStep() {
-            current++;
-            safeVibrate('tick');
-            playRising(current, prob);
-            document.getElementById('ringNum').innerHTML = current + '<span>%</span>';
-
-            const offset = circumference - (current / 100 * circumference);
-            circle.style.strokeDashoffset = offset;
-            if (current < 30) circle.style.stroke = 'var(--red)';
-            else if (current > 70) circle.style.stroke = 'var(--green)';
-            else circle.style.stroke = 'var(--gold)';
-
-            if (current >= prob) {
-                // Показываем все блоки последовательно
-                document.querySelectorAll('.fade-up').forEach((el, i) => {
-                    setTimeout(() => {
-                        el.classList.add('show');
-                        safeVibrate('soft');
-                        playClick('pop');
-                    }, i * 200);
-                });
-
-                // Animate comparison bars (после появления блока)
-                const fadeCount = document.querySelectorAll('.fade-up').length;
-                setTimeout(() => {
-                    ['Germaniya','Avstriya','Shveytsariya'].forEach(c => {
-                        const p = c === 'Germaniya' ? probDE : (c === 'Avstriya' ? probAT : probCH);
-                        const barEl = document.getElementById('bar_' + c);
-                        const pctEl = document.getElementById('pct_' + c);
-                        if (barEl) barEl.style.width = p + '%';
-                        if (pctEl) pctEl.textContent = p + '%';
-                    });
-                }, fadeCount * 200 + 300);
-
-                // Confetti & sound
-                if (prob >= 60) {
-                    try { if (window.confetti) {
-                        confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
-                        setTimeout(() => confetti({ particleCount: 80, spread: 100, origin: { y: 0.5 } }), 300);
-                    }} catch(e){}
-                    safeVibrate('success');
-                    playClick('success');
-                } else if (prob >= 40) {
-                    safeVibrate('warning');
-                    playClick('warning');
-                } else {
-                    safeVibrate('error');
-                    playClick('error');
+                if (window.confetti) {
+                    const colors = ['#6d7cff', '#b36dff', '#2ee59d', '#ffc24b', '#ffffff'];
+                    confetti({ particleCount: 130, spread: 80, origin: { y: 0.35 }, colors });
+                    setTimeout(() => confetti({ particleCount: 70, angle: 60, spread: 65, origin: { x: 0, y: 0.6 }, colors }), 250);
+                    setTimeout(() => confetti({ particleCount: 70, angle: 120, spread: 65, origin: { x: 1, y: 0.6 }, colors }), 400);
                 }
+            } catch (e) {}
+            haptic('success'); playClick('success');
+        } else if (prob >= 40) { haptic('warning'); playClick('warning'); }
+        else { haptic('error'); playClick('error'); }
+    }
+    setTimeout(step, 400);
+}
 
-                return; // Анимация завершена, MainButton не показываем
-            }
-
-            // Динамическая скорость
-            let speed = 25;
-            if (current > prob * 0.7) speed = 50;
-            if (current > prob * 0.9) speed = 80;
-            setTimeout(animateStep, speed);
-        }
-
-        let dataSent = false;
-        animateStep();
-
-        // Страховка: отправить данные боту через 15 сек (если не нажал CTA)
-        setTimeout(() => {
-            if (!dataSent) {
-                dataSent = true;
-                try { tg.sendData(JSON.stringify(finalPayload)); } catch(e) {}
-            }
-        }, 25000);
-    });
+// ======================================================================
+//  BOOT
+// ======================================================================
+(function boot() {
+    const saved = loadResult();
+    if (saved && saved.probability != null) {
+        savedView = saved;
+        finalPayload = null;
+        lang = saved.lang || lang;
+        view = 'saved';
+        render(true);
+        // Saved card: data was already delivered earlier, CTA just opens the chat
+        dataSent = true;
+        return;
+    }
+    render(true);
+})();
 </script>
 </body>
 </html>
