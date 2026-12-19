@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; worker-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>DACH Education Check</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="vendor/confetti.browser.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -801,7 +803,7 @@ function vStep1() {
     return `<div class="view">
         <div><h2 class="step-title">${t('s1t')}</h2><p class="step-sub">${t('s1s')}</p></div>
         <div class="field">${label('name', '👤', t('name'))}
-            <input class="input" id="in_name" data-in="name" type="text" autocomplete="name" placeholder="${esc(t('namePh'))}" value="${esc(S.name)}"></div>
+            <input class="input" id="in_name" data-in="name" type="text" maxlength="60" autocomplete="name" placeholder="${esc(t('namePh'))}" value="${esc(S.name)}"></div>
         <div class="field">${label('age', '🎂', t('age'))}
             <div class="scroller" id="ageScroller">${ageOptions.map(a => chip('age', a, a)).join('')}</div></div>
         <div class="field">${label('phone', '📞', t('phone'))}
@@ -824,7 +826,7 @@ function vStep2() {
             <div class="chips">${chip('study', 'Maktabni bitirganman', '🎒 ' + t('doneSchool'))}${chip('study', 'Universitetni bitirganman', '🎓 ' + t('doneUni'))}</div>
         </div>
         <div class="field">${label('gpa', '📊', t('gpa'))}
-            <input class="input" id="in_gpa" data-in="gpa" type="text" inputmode="decimal" placeholder="${esc(t('gpaPh'))}" value="${esc(S.gpa)}">
+            <input class="input" id="in_gpa" data-in="gpa" type="text" maxlength="10" inputmode="decimal" placeholder="${esc(t('gpaPh'))}" value="${esc(S.gpa)}">
             <div class="hint">${t('gpaHint')}</div></div>
     </div>`;
 }
@@ -892,17 +894,33 @@ function vAnalyze() {
 function tierOf(p) { return p >= 60 ? 'hot' : (p >= 40 ? 'warm' : 'cold'); }
 function colorOf(p) { return p >= 60 ? 'var(--green)' : (p >= 40 ? 'var(--gold)' : 'var(--red)'); }
 
+const COUNTRY_KEYS = ['Germaniya', 'Avstriya', 'Shveytsariya'];
+const pct = v => { const n = Math.round(Number(v)); return isFinite(n) ? Math.max(0, Math.min(100, n)) : 0; };
+function sanitizeResult(d) {
+    // Data may come from localStorage, which can be edited — normalise before rendering
+    return Object.assign({}, d, {
+        lang: d.lang === 'ru' ? 'ru' : 'uz',
+        country: COUNTRY_KEYS.includes(d.country) ? d.country : 'Germaniya',
+        level: d.level === 'Masters' ? 'Masters' : 'Bachelors',
+        name: String(d.name || '').slice(0, 60),
+        probability: pct(d.probability), probDE: pct(d.probDE), probAT: pct(d.probAT), probCH: pct(d.probCH),
+        strengths: Array.isArray(d.strengths) ? d.strengths.slice(0, 6).map(String) : [],
+        weaknesses: Array.isArray(d.weaknesses) ? d.weaknesses.slice(0, 6).map(String) : [],
+    });
+}
+
 function vResult(d, saved) {
-    const L = d.lang || lang, TT = T[L];
+    d = sanitizeResult(d);
+    const L = d.lang, TT = T[L];
     const p = d.probability, tier = tierOf(p);
     const firstName = esc(String(d.name || '').split(' ')[0]);
-    const cName = TT.countries[d.country] || d.country;
+    const cName = TT.countries[d.country];
     const C = 2 * Math.PI * 100;
     const tierText = { hot: TT.tierHot, warm: TT.tierWarm, cold: TT.tierCold }[tier];
-    const perkCountry = L === 'uz' ? TT.countriesIn[d.country] : TT.countriesIn[d.country];
+    const perkCountry = TT.countriesIn[d.country];
     return `<div class="view result">
         <div class="r-hello">${saved ? TT.savedHello(firstName) : TT.rHello(firstName)}</div>
-        <div class="r-title">${FLAGS[d.country] || '🌍'} ${TT.rTitle(cName)}</div>
+        <div class="r-title">${FLAGS[d.country]} ${TT.rTitle(cName)}</div>
         <div class="ring">
             <svg viewBox="0 0 236 236">
                 <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
@@ -1237,7 +1255,7 @@ function showResult() {
     if (saved && saved.probability != null) {
         savedView = saved;
         finalPayload = null;
-        lang = saved.lang || lang;
+        lang = saved.lang === 'ru' ? 'ru' : 'uz';
         view = 'saved';
         render(true);
         // Saved card: data was already delivered earlier, CTA just opens the chat
